@@ -1,0 +1,398 @@
+// 起動と画面の切り替え。
+import { CONFIG } from './config.js';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js';
+import { buildAliasTable } from './normalize.js';
+import { prepareItems, runSearch, SORTS } from './search.js';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js';
+import { LANGS, WELCOME } from './strings.js';
+import { appendCards } from './render.js';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js';
+import { createIdleTimer } from './kiosk.js';
+import { hydrateIcons } from './icons.js';
+
+const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
+const PREFS_KEY = CONFIG.prefsKey;
+const DEFAULT_SETTINGS = { idleSeconds: 300, warnSeconds: 10, shopName: '' };
+const DEFAULT_RANKS = ['N', 'S', 'A1', 'A2', 'B1', 'B2', 'C'];
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+const els = {
+  welcome: $('#welcome'),
+  welcomeList: $('[data-welcome-list]'),
+  app: $('#app'),
+  q: $('#q'),
+  form: $('[data-search-form]'),
+  clear: $('[data-action="clear"]'),
+  sort: $('[data-sort]'),
+  results: $('[data-results]'),
+  sentinel: $('[data-sentinel]'),
+  count: $('[data-result-count]'),
+  resultNote: $('.result-note'),
+  empty: $('[data-empty]'),
+  emptyTitle: $('[data-empty-title]'),
+  loading: $('[data-loading]'),
+  unavailable: $('[data-unavailable]'),
+  status: $('[data-status]'),
+  sheet: $('[data-filter-sheet]'),
+  sheetShow: $('[data-show-results]'),
+  langMenu: $('[data-lang-menu]'),
+  idleWarning: $('[data-idle-warning]'),
+  idleText: $('[data-idle-text]'),
+  toast: $('[data-toast]'),
+  refreshButtons: $$('[data-action="refresh"]'),
+  filterRoots: $$('[data-filter-root]'),
+  filterCount: $('[data-filter-count]'),
+  categoryBar: $('[data-category-bar]'),
+};
+
+const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), sort: 'new' });
+const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
+
+let data = null;
+let current = { results: [], facets: null };
+let rendered = 0;
+let lastCheck = 0;
+let checking = null;
+
+// ---------- データ ----------
+
+function setData(payload) {
+  data = {
+    payload,
+    items: prepareItems(payload),
+    aliasTable: buildAliasTable(payload.aliases),
+    ranks: Array.isArray(payload.ranks) ? payload.ranks : DEFAULT_RANKS,
+    hasCategory: payload.fields.includes('category'),
+    settings: { ...DEFAULT_SETTINGS, ...(payload.settings ?? {}) },
+  };
+  $$('[data-shop-name]').forEach((n) => { n.textContent = data.settings.shopName; n.hidden = !data.settings.shopName; });
+  els.categoryBar.hidden = !data.hasCategory;
+  els.loading.hidden = true;
+  els.unavailable.hidden = true;
+  updateDataTime();
+  update({ keepScroll: true });
+}
+
+function updateDataTime() {
+  const text = data ? t('dataTime', { t: formatDateTime(data.payload.updatedAt) }) : '';
+  $$('[data-data-time]').forEach((n) => { n.textContent = text; });
+}
+
+function setStale(isStale) {
+  els.status.hidden = !isStale;
+  if (isStale && data) els.status.textContent = t('staleNote', { t: formatDateTime(data.payload.updatedAt) });
+}
+
+/** 版を確かめ、変わっていれば全件を取り直す。manual なら手動更新 */
+function checkForUpdate({ manual = false } = {}) {
+  if (checking) return checking;
+  lastCheck = Date.now();
+  checking = (async () => {
+    try {
+      const meta = manual ? await requestRefresh() : await fetchMeta();
+      let changed = false;
+      if (!data || meta.version !== data.payload.version) {
+        const payload = await fetchData();
+        saveCached(payload);
+        setData(payload);
+        changed = true;
+      } else if (meta.updatedAt !== data.payload.updatedAt) {
+        touchCached(data.payload, meta.updatedAt);
+        updateDataTime();
+      }
+      setStale(false);
+      return changed ? 'changed' : 'same';
+    } catch {
+      els.loading.hidden = true;
+      if (data) setStale(true);
+      else els.unavailable.hidden = false;
+      return 'failed';
+    } finally {
+      checking = null;
+    }
+  })();
+  return checking;
+}
+
+// ---------- 検索と表示 ----------
+
+function update({ keepScroll = false } = {}) {
+  if (!data) return;
+  current = runSearch(data.items, state, data.aliasTable, data.ranks);
+  els.results.replaceChildren();
+  rendered = 0;
+  renderMore();
+  if (!keepScroll) window.scrollTo({ top: 0 });
+
+  const n = current.results.length;
+  els.count.textContent = t('count', { n: n.toLocaleString() });
+  els.sheetShow.textContent = t('showResults', { n: n.toLocaleString() });
+  els.empty.hidden = n > 0;
+  els.resultNote.hidden = n === 0;
+  if (n === 0) {
+    els.emptyTitle.textContent = state.query.trim() ? t('noResultsQuery', { q: state.query.trim() }) : t('noResults');
+  }
+  const active = activeFilterCount(state);
+  els.filterCount.textContent = active ? String(active) : '';
+  els.filterCount.hidden = !active;
+  drawFilters();
+}
+
+function renderMore() {
+  const next = Math.min(rendered + CONFIG.pageSize, current.results.length);
+  if (next > rendered) {
+    appendCards(els.results, current.results, rendered, next);
+    rendered = next;
+  }
+}
+
+function drawFilters() {
+  const ctx = {
+    state,
+    facets: current.facets,
+    ranks: data.ranks,
+    showAllMakers: state.showAllMakers,
+    onPrice: (id) => { state.price = id; update(); },
+    onRank: (r) => { toggle(state.ranks, r); update(); },
+    onMaker: (m) => { toggle(state.makers, m); update(); },
+    onToggleMakers: () => { state.showAllMakers = !state.showAllMakers; drawFilters(); },
+  };
+  els.filterRoots.forEach((root) => renderFilters(root, ctx));
+  renderCategoryBar(els.categoryBar, {
+    state,
+    facets: current.facets,
+    total: [...current.facets.categories.values()].reduce((a, b) => a + b, 0),
+    onAll: () => { state.categories.clear(); update(); },
+    onCategory: (id) => { toggle(state.categories, id); update(); },
+  });
+}
+
+function toggle(set, value) {
+  if (set.has(value)) set.delete(value);
+  else set.add(value);
+}
+
+function setView(view) {
+  state.view = view === 'list' ? 'list' : 'cards';
+  els.results.classList.toggle('is-list', state.view === 'list');
+  els.results.classList.toggle('is-cards', state.view === 'cards');
+  $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+  savePrefs();
+}
+
+function buildSortOptions() {
+  els.sort.replaceChildren(...SORTS.map((id) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = t(`sort_${id}`);
+    return opt;
+  }));
+  els.sort.value = state.sort;
+}
+
+function resetFilters() {
+  Object.assign(state, emptyFilters());
+  els.q.value = '';
+  els.sort.value = state.sort;
+  toggleClear();
+  update();
+}
+
+// ---------- 言語 ----------
+
+function changeLang(lang) {
+  setLang(lang);
+  buildSortOptions();
+  updateDataTime();
+  setStale(!els.status.hidden);
+  if (data) update({ keepScroll: true });
+  savePrefs();
+}
+
+function savePrefs() {
+  if (KIOSK) return;
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: getLang(), view: state.view })); } catch { /* なくても動く */ }
+}
+
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') ?? {}; } catch { return {}; }
+}
+
+function openLangMenu(button) {
+  const menu = els.langMenu;
+  if (!menu.hidden) { closeLangMenu(); return; }
+  menu.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === getLang())));
+  const rect = button.getBoundingClientRect();
+  menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+  menu.style.right = `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`;
+  menu.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  menu.querySelector('[aria-checked="true"]')?.focus();
+}
+
+function closeLangMenu() {
+  els.langMenu.hidden = true;
+  $$('[data-action="lang"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+
+// ---------- ようこそ画面と、無操作で戻る処理 ----------
+
+const idle = createIdleTimer({
+  getSeconds: () => ({
+    idle: data?.settings.idleSeconds ?? DEFAULT_SETTINGS.idleSeconds,
+    warn: data?.settings.warnSeconds ?? DEFAULT_SETTINGS.warnSeconds,
+  }),
+  onWarn: (remain) => {
+    els.idleWarning.hidden = remain == null;
+    if (remain != null) els.idleText.textContent = t('idleWarning', { s: remain });
+  },
+  onTimeout: () => backToWelcome(),
+});
+
+function buildWelcome() {
+  els.welcomeList.replaceChildren(...WELCOME.map((w) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'welcome-btn glass';
+    b.lang = w.lang;
+    b.dataset.lang = w.lang;
+    const greet = document.createElement('span');
+    greet.className = 'welcome-greet';
+    greet.textContent = w.greet;
+    const name = document.createElement('span');
+    name.className = 'welcome-lang';
+    name.textContent = w.name;
+    b.append(greet, name);
+    b.addEventListener('click', () => enterApp(w.lang));
+    return b;
+  }));
+}
+
+function enterApp(lang) {
+  changeLang(lang);
+  els.welcome.hidden = true;
+  els.app.hidden = false;
+  if (KIOSK) idle.start();
+}
+
+function backToWelcome() {
+  if (els.sheet.open) els.sheet.close();
+  closeLangMenu();
+  document.activeElement?.blur?.();
+  state.showAllMakers = false;
+  setView('cards');
+  resetFilters();
+  els.app.hidden = true;
+  els.welcome.hidden = false;
+  window.scrollTo({ top: 0 });
+}
+
+// ---------- 小さな部品 ----------
+
+let toastTimer = null;
+function toast(message) {
+  els.toast.textContent = message;
+  els.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { els.toast.hidden = true; }, 2600);
+}
+
+function toggleClear() {
+  els.clear.hidden = els.q.value === '';
+}
+
+async function manualRefresh() {
+  els.refreshButtons.forEach((b) => { b.disabled = true; b.classList.add('is-busy'); });
+  const result = await checkForUpdate({ manual: true });
+  els.refreshButtons.forEach((b) => { b.disabled = false; b.classList.remove('is-busy'); });
+  toast(result === 'failed' ? t('refreshFailed') : result === 'changed' ? t('refreshed') : t('upToDate'));
+}
+
+// ---------- つなぎ込み ----------
+
+function wire() {
+  let composing = false;
+  let timer = null;
+  const onQuery = () => {
+    toggleClear();
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.query = els.q.value.slice(0, 100); update(); }, 150);
+  };
+  els.q.addEventListener('compositionstart', () => { composing = true; });
+  els.q.addEventListener('compositionend', () => { composing = false; onQuery(); });
+  els.q.addEventListener('input', (e) => { if (!composing && !e.isComposing) onQuery(); else toggleClear(); });
+  els.form.addEventListener('submit', (e) => { e.preventDefault(); els.q.blur(); });
+  els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); els.q.focus(); });
+
+  els.sort.addEventListener('change', () => { state.sort = SORTS.includes(els.sort.value) ? els.sort.value : 'new'; update(); });
+  $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  $$('[data-action="reset"]').forEach((b) => b.addEventListener('click', resetFilters));
+  els.refreshButtons.forEach((b) => b.addEventListener('click', manualRefresh));
+  $$('[data-action="open-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.showModal()));
+  $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
+  els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });
+
+  $$('[data-action="lang"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openLangMenu(b); }));
+  els.langMenu.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { closeLangMenu(); changeLang(b.dataset.lang); }));
+  document.addEventListener('click', (e) => { if (!els.langMenu.hidden && !els.langMenu.contains(e.target)) closeLangMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangMenu(); });
+
+  new IntersectionObserver((entries) => {
+    if (entries.some((en) => en.isIntersecting)) renderMore();
+  }, { rootMargin: '800px 0px' }).observe(els.sentinel);
+
+  setInterval(() => checkForUpdate(), CONFIG.recheckMinutes * 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck > CONFIG.recheckMinutes * 60 * 1000) checkForUpdate();
+  });
+}
+
+function addManifest() {
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = KIOSK ? 'manifest-kiosk.webmanifest' : 'manifest.webmanifest';
+  document.head.append(link);
+}
+
+function buildLangMenu() {
+  els.langMenu.replaceChildren(...LANGS.map((lang) => {
+    const w = WELCOME.find((x) => x.lang === lang);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lang-option';
+    b.setAttribute('role', 'menuitemradio');
+    b.dataset.lang = lang;
+    b.lang = lang;
+    b.textContent = w.name;
+    return b;
+  }));
+}
+
+function start() {
+  addManifest();
+  hydrateIcons();
+  buildWelcome();
+  buildLangMenu();
+  wire();
+
+  const prefs = KIOSK ? {} : loadPrefs();
+  setLang(prefs.lang ?? 'ja');
+  applyTranslations(document);
+  buildSortOptions();
+  setView(prefs.view ?? 'cards');
+
+  const cached = loadCached();
+  if (cached) setData(cached);
+  else els.loading.hidden = false;
+
+  if (KIOSK) {
+    els.welcome.hidden = false;
+  } else {
+    els.app.hidden = false;
+  }
+  checkForUpdate();
+}
+
+start();
