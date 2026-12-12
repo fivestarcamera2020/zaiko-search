@@ -3,6 +3,9 @@
 .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* 指やマウスで操作しているときは枠を出さない。Tab キーで動かしたときだけ出す（html の data-input は main.js が付ける） */
+html[data-input="pointer"] :focus-visible { outline: none; }
+html[data-input="pointer"] .search:focus-within { outline: none; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.5; }
@@ -80,7 +83,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .select select {
   width: 100%; min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
   min-height: var(--tap); padding: 0 var(--s6) 0 var(--s4);
-  border: 0; background: transparent; color: var(--text);
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text);
   font: inherit; font-size: var(--fs-body); font-weight: 600;
   -webkit-appearance: none; appearance: none;
 }

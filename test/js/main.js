@@ -340,6 +340,13 @@ function wire() {
   document.addEventListener('click', (e) => { if (!els.langMenu.hidden && !els.langMenu.contains(e.target)) closeLangMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangMenu(); });
 
+  // 指やマウスで操作しているあいだは青い枠を出さない（iOS のアプリと同じ）。
+  // キーボードの Tab で動かしたときだけ枠を出す（つないだキーボードで使う人のため）。
+  const root = document.documentElement;
+  root.dataset.input = 'pointer';
+  document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.input = 'keyboard'; }, true);
+
   new IntersectionObserver((entries) => {
     if (entries.some((en) => en.isIntersecting)) renderMore();
   }, { rootMargin: '800px 0px' }).observe(els.sentinel);
