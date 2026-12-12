@@ -5,8 +5,8 @@
 //    レンズ … 焦点距離とF値（35mm f/1.4 → 28〜45mm くらい、f/1〜2 くらいのレンズ）
 //    機種   … 同じシリーズの近い型番（D850 → D810・D750、R6 → R5・R8）
 // どちらも、いま選んでいる絞り込み（種類・価格帯・コンディション・メーカー）の中から探す。
-import { expandQuery, normalize } from './normalize.js?v=2ac4a14cd086';
-import { matchesFilters } from './search.js?v=2ac4a14cd086';
+import { expandQuery, normalize } from './normalize.js?v=8661f5275fc3';
+import { matchesFilters } from './search.js?v=8661f5275fc3';
 
 const LIMIT = 8;
 // 在庫のうちこれより多くの商品に入っている言葉（EOS・NIKKOR など）は、それだけでは「名前が近い」としない

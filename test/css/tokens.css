@@ -10,6 +10,9 @@
   --text: #000000;
   --text-2: #6e6e73;
   --line: #e5e5ea;
+  /* 背景に敷く店のロゴ（大きさと濃さ） */
+  --logo-size: min(70vw, 55vh, 600px);
+  --logo-opacity: 0.12;
   --control-line: #8e8e93;
   --fill: rgba(118, 118, 128, 0.12);
   --fill-pressed: rgba(118, 118, 128, 0.24);
@@ -59,6 +62,7 @@
   :root {
     --bg: #000000;
     --surface: #1c1c1e;
+    --logo-opacity: 0.10;
     --text: #ffffff;
     --text-2: #98989d;
     --line: #38383a;

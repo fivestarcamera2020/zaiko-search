@@ -14,6 +14,20 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 背景に店のロゴを薄く敷く。画面に固定して、スクロールしても動かない。
+   カードや窓は不透明のままにして、ロゴはそのすき間から見える（値段や名前を読みやすくするため） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../img/logo-bg.png") center / var(--logo-size) no-repeat;
+  opacity: var(--logo-opacity);
+}
+/* 暗い画面では白一色にする（ロゴの濃い灰色の文字が、黒い地に沈まないように） */
+@media (prefers-color-scheme: dark) { body::before { filter: brightness(0) invert(1); } }
+
 [hidden] { display: none !important; }
 
 .visually-hidden {
@@ -28,11 +42,10 @@ body {
   place-content: center;
   gap: var(--s6);
   padding: max(var(--s8), env(safe-area-inset-top)) var(--s6) max(var(--s8), env(safe-area-inset-bottom));
-  /* ガラスが分かるよう、うすい色の面を敷く（動きはなし） */
+  /* ガラスが分かるよう、うすい色の面を敷く（動きはなし）。地の色は body のもの（下のロゴが透けて見えるように） */
   background:
     radial-gradient(60% 50% at 20% 15%, rgba(0, 113, 227, 0.10), transparent 70%),
-    radial-gradient(50% 45% at 85% 85%, rgba(88, 86, 214, 0.10), transparent 70%),
-    var(--bg);
+    radial-gradient(50% 45% at 85% 85%, rgba(88, 86, 214, 0.10), transparent 70%);
 }
 .welcome-shop { margin: 0; text-align: center; font-size: var(--fs-title); font-weight: 600; color: var(--text-2); }
 /* 探す画面：真ん中に検索欄、その下に一覧へのボタン、左上に言語へ戻るボタン */
