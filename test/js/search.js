@@ -1,6 +1,6 @@
 // 検索・絞り込み・並べ替え。すべて端末の中で行う（サーバーに検索語は送らない）。
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=8661f5275fc3';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=8661f5275fc3';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=6d6f5e619945';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=6d6f5e619945';
 
 export const OTHER_MAKER = 'その他';
 

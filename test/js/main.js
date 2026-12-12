@@ -1,16 +1,17 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=8661f5275fc3';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=8661f5275fc3';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=8661f5275fc3';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=8661f5275fc3';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=8661f5275fc3';
-import { LANGS, WELCOME } from './strings.js?v=8661f5275fc3';
-import { appendCards, cardItem } from './render.js?v=8661f5275fc3';
-import { openDetail, closeDetail } from './detail.js?v=8661f5275fc3';
-import { findSimilar } from './similar.js?v=8661f5275fc3';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=8661f5275fc3';
-import { createIdleTimer } from './kiosk.js?v=8661f5275fc3';
-import { hydrateIcons } from './icons.js?v=8661f5275fc3';
+import { CONFIG } from './config.js?v=6d6f5e619945';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=6d6f5e619945';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=6d6f5e619945';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=6d6f5e619945';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=6d6f5e619945';
+import { LANGS, WELCOME } from './strings.js?v=6d6f5e619945';
+import { appendCards, cardItem } from './render.js?v=6d6f5e619945';
+import { openDetail, closeDetail } from './detail.js?v=6d6f5e619945';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=6d6f5e619945';
+import { findSimilar } from './similar.js?v=6d6f5e619945';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=6d6f5e619945';
+import { createIdleTimer } from './kiosk.js?v=6d6f5e619945';
+import { hydrateIcons } from './icons.js?v=6d6f5e619945';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -30,6 +31,7 @@ const els = {
   browseLabel: $('[data-browse-label]'),
   similar: $('[data-similar]'),
   detail: $('[data-detail]'),
+  quiz: $('[data-quiz]'),
   q: $('#q'),
   form: $('[data-search-form]'),
   clear: $('[data-action="clear"]'),
@@ -343,13 +345,13 @@ function closeLangMenu() {
 
 // ---------- ようこそ画面と、無操作で戻る処理 ----------
 
-// 「まもなく最初の画面に戻ります」は、詳しい画面・絞り込み（いちばん上の層に出る）が開いていれば、その中に入れて出す。
+// 「まもなく最初の画面に戻ります」は、詳しい画面・おすすめ診断・絞り込み（いちばん上の層に出る）が開いていれば、その中に入れて出す。
 // 外に置くと、その画面の下に隠れて見えない（読み上げもされない）
 let warnClosedAt = 0;
 function showIdleWarning(show) {
   const w = els.idleWarning;
   if (show) {
-    const host = [els.detail, els.sheet].find((d) => d.open) ?? document.body;
+    const host = [els.detail, els.quiz, els.sheet].find((d) => d.open) ?? document.body;
     if (w.parentElement !== host) host.append(w);
   } else if (!w.hidden) {
     warnClosedAt = Date.now();
@@ -418,6 +420,7 @@ function showResults(query) {
 function backToWelcome() {
   if (els.sheet.open) els.sheet.close();
   closeDetail(els.detail);
+  closeQuiz(els.quiz);
   closeLangMenu();
   document.activeElement?.blur?.();
   state.showAllMakers = false;
@@ -471,6 +474,11 @@ function wire() {
   // 探す画面：検索ボタン（キーボードの「検索」も）で結果へ、一覧ボタンで全部の一覧へ、言語ボタンでようこそ画面へ
   els.homeForm.addEventListener('submit', (e) => { e.preventDefault(); showResults(els.homeQ.value.trim()); });
   $('[data-action="browse"]').addEventListener('click', () => showResults(''));
+  // おすすめ診断（開くたびに、はじめから）
+  $('[data-action="quiz"]').addEventListener('click', () => { if (data) openQuiz(els.quiz, () => data.items); });
+  els.quiz.querySelector('[data-quiz-back]').addEventListener('click', quizBack);
+  els.quiz.querySelector('[data-quiz-close]').addEventListener('click', () => closeQuiz(els.quiz));
+  els.quiz.addEventListener('click', (e) => { if (e.target === els.quiz) closeQuiz(els.quiz); });
   $$('[data-action="to-welcome"]').forEach((b) => b.addEventListener('click', backToWelcome));
   els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); els.q.focus(); });
 
@@ -482,7 +490,7 @@ function wire() {
   $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
   els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });
 
-  // 商品カードをタップ（または Enter・スペース）→ 商品の詳しい画面。詳しい画面の中の近い商品も同じ
+  // 商品カードをタップ（または Enter・スペース）→ 商品の詳しい画面。詳しい画面の中の近い商品、診断の結果も同じ
   const openFromCard = (e) => {
     const card = e.target.closest?.('.card.is-tappable');
     const item = card && cardItem.get(card);
@@ -490,7 +498,7 @@ function wire() {
     e.preventDefault();
     openDetail(els.detail, item, { items: data.items, foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models) });
   };
-  for (const box of [els.results, els.similar, els.detail]) {
+  for (const box of [els.results, els.similar, els.detail, els.quiz]) {
     box.addEventListener('click', openFromCard);
     box.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card.is-tappable')) openFromCard(e);

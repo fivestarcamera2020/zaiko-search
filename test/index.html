@@ -17,10 +17,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>在庫検索</title>
-<link rel="stylesheet" href="css/tokens.css?v=8661f5275fc3">
-<link rel="stylesheet" href="css/layout.css?v=8661f5275fc3">
-<link rel="stylesheet" href="css/components.css?v=8661f5275fc3">
-<script type="module" src="js/main.js?v=8661f5275fc3"></script>
+<link rel="stylesheet" href="css/tokens.css?v=6d6f5e619945">
+<link rel="stylesheet" href="css/layout.css?v=6d6f5e619945">
+<link rel="stylesheet" href="css/components.css?v=6d6f5e619945">
+<script type="module" src="js/main.js?v=6d6f5e619945"></script>
 </head>
 <body>
 <noscript><p class="noscript">このページを表示するには JavaScript を有効にしてください。</p></noscript>
@@ -46,9 +46,14 @@
       <input id="home-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="100" data-i18n-placeholder="searchPlaceholder">
       <button type="submit" class="btn-primary home-go" data-i18n="searchGo">検索</button>
     </form>
-    <button type="button" class="btn glass home-browse" data-action="browse">
-      <span data-icon="cards"></span><span data-browse-label></span>
-    </button>
+    <div class="home-actions">
+      <button type="button" class="btn glass home-browse" data-action="browse">
+        <span data-icon="cards"></span><span data-browse-label></span>
+      </button>
+      <button type="button" class="btn glass home-browse" data-action="quiz">
+        <span data-icon="sparkle"></span><span data-i18n="quizOpen">おすすめ診断</span>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -132,6 +137,16 @@
 </div>
 
 <!-- 商品の詳しい画面（スマホは下から、iPad・PC はまんなかに出る） -->
+<!-- おすすめ診断：撮りたい写真 → 予算 → メーカー → 色 → 状態 を1問ずつ聞いて、数台まで絞る（詳しい画面と同じく、スマホは下から、iPad はまんなか） -->
+<dialog class="sheet quiz" data-quiz aria-labelledby="quiz-title">
+  <div class="sheet-head quiz-head">
+    <button type="button" class="btn-icon quiz-icon-btn quiz-back is-hidden" data-quiz-back data-i18n-label="quizBack"><span data-icon="chevron"></span></button>
+    <h2 id="quiz-title" class="sheet-title quiz-title" data-i18n="quizTitle">おすすめ診断</h2>
+    <button type="button" class="btn-icon quiz-icon-btn" data-quiz-close data-i18n-label="close"><span data-icon="close"></span></button>
+  </div>
+  <div class="sheet-body quiz-body" data-quiz-body></div>
+</dialog>
+
 <dialog class="sheet detail" data-detail aria-labelledby="detail-title">
   <div class="sheet-head detail-head">
     <h2 id="detail-title" class="sheet-title detail-title" data-detail-title></h2>
