@@ -1,11 +1,5 @@
-// 店頭iPad用（?kiosk=1）：しばらく操作がなければ、最初の画面に戻す。
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart', 'scroll'];
 
-/**
- * getSeconds(): { idle, warn } を返す関数（設定シートの値）
- * onWarn(残り秒数 | null)：予告を出す／消す
- * onTimeout()：最初の画面に戻す
- */
 export function createIdleTimer({ getSeconds, onWarn, onTimeout }) {
   let last = Date.now();
   let running = false;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; require-trusted-types-for 'script'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
@@ -17,22 +17,22 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>在庫検索</title>
-<link rel="stylesheet" href="css/tokens.css?v=6d6f5e619945">
-<link rel="stylesheet" href="css/layout.css?v=6d6f5e619945">
-<link rel="stylesheet" href="css/components.css?v=6d6f5e619945">
-<script type="module" src="js/main.js?v=6d6f5e619945"></script>
+<link rel="stylesheet" href="css/tokens.css?v=bb4a73b3469a">
+<link rel="stylesheet" href="css/layout.css?v=bb4a73b3469a">
+<link rel="stylesheet" href="css/components.css?v=bb4a73b3469a">
+<script type="module" src="js/main.js?v=bb4a73b3469a"></script>
 </head>
 <body>
 <noscript><p class="noscript">このページを表示するには JavaScript を有効にしてください。</p></noscript>
 
-<!-- ようこそ画面（店頭iPad用 ?kiosk=1 のときだけ）。挨拶がそのまま言語のボタン -->
+
 <section id="welcome" class="welcome" hidden>
   <h1 class="visually-hidden" data-i18n="appTitle">在庫検索</h1>
   <p class="welcome-shop" data-shop-name hidden></p>
   <div class="welcome-list" data-welcome-list></div>
 </section>
 
-<!-- 探す画面（店頭で言語を選んだあと）。真ん中の検索欄で探すか、一覧へ進む -->
+
 <section id="home" class="home" hidden>
   <button type="button" class="btn glass home-lang" data-action="to-welcome">
     <span data-icon="globe"></span><span data-i18n="language">言語</span>
@@ -58,7 +58,7 @@
 </section>
 
 <div id="app" class="app" hidden>
-  <!-- 横向き：画面の端まで届くサイドバー -->
+  
   <aside class="sidebar" data-i18n-label="filters">
     <div class="sidebar-head">
       <p class="shop-name" data-shop-name hidden></p>
@@ -85,7 +85,7 @@
       <button type="button" class="btn glass topbar-reset" data-action="reset">
         <span class="label-long" data-i18n="reset">条件をリセット</span><span class="label-short" data-i18n="resetShort">リセット</span>
       </button>
-      <!-- 店頭（?kiosk=1）のときだけ出す。ようこそ画面（言語を選ぶ画面）に戻る -->
+      
       <button type="button" class="btn glass topbar-home" data-action="to-welcome" data-i18n-label="toStart" hidden>
         <span data-icon="home"></span><span class="topbar-home-label" data-i18n="toStart">最初の画面へ</span>
       </button>
@@ -122,7 +122,7 @@
       <p class="state-text" data-i18n="noResultsHint">言葉を減らすか、条件をリセットしてください。</p>
       <button type="button" class="btn-primary" data-action="reset" data-i18n="reset">条件をリセット</button>
     </div>
-    <!-- 1件も出なかったときの「近い商品」（名前が近い・性能が近い） -->
+    
     <div class="similar" data-similar hidden></div>
     <div class="state" data-loading hidden>
       <span class="spinner" aria-hidden="true"></span>
@@ -136,8 +136,8 @@
   </div>
 </div>
 
-<!-- 商品の詳しい画面（スマホは下から、iPad・PC はまんなかに出る） -->
-<!-- おすすめ診断：撮りたい写真 → 予算 → メーカー → 色 → 状態 を1問ずつ聞いて、数台まで絞る（詳しい画面と同じく、スマホは下から、iPad はまんなか） -->
+
+
 <dialog class="sheet quiz" data-quiz aria-labelledby="quiz-title">
   <div class="sheet-head quiz-head">
     <button type="button" class="btn-icon quiz-icon-btn quiz-back is-hidden" data-quiz-back data-i18n-label="quizBack"><span data-icon="chevron"></span></button>
@@ -155,7 +155,7 @@
   <div class="sheet-body detail-body" data-detail-body></div>
 </dialog>
 
-<!-- 縦向き・スマホ：下から出る絞り込みパネル -->
+
 <dialog class="sheet" data-filter-sheet aria-labelledby="sheet-title">
   <div class="sheet-head">
     <h2 id="sheet-title" class="sheet-title" data-i18n="filters">絞り込み</h2>

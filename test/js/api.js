@@ -1,5 +1,4 @@
-// GAS の窓口との通信と、端末への保存。
-import { CONFIG } from './config.js?v=6d6f5e619945';
+import { CONFIG } from './config.js?v=bb4a73b3469a';
 
 async function getJson(url) {
   const controller = new AbortController();
@@ -38,13 +37,31 @@ export async function requestRefresh() {
   return getJson(endpoint('refresh'));
 }
 
-/** 受け取ったデータの形を確かめる（壊れたデータで画面を壊さない） */
+const isStr = (v) => typeof v === 'string';
+const isStrList = (v) => Array.isArray(v) && v.every(isStr);
+
 export function isValidPayload(p) {
-  return Boolean(
-    p && typeof p.version === 'string' && typeof p.updatedAt === 'string' &&
-    Array.isArray(p.fields) && p.fields.includes('name') && Array.isArray(p.items) &&
-    p.items.every((row) => Array.isArray(row) && row.length === p.fields.length),
-  );
+  if (!p || typeof p !== 'object' || !isStr(p.version) || !isStr(p.updatedAt)) return false;
+  if (!isStrList(p.fields) || !p.fields.includes('name') || !Array.isArray(p.items)) return false;
+  const width = p.fields.length;
+  const priceAt = p.fields.indexOf('price');
+  const goodRow = (row) => Array.isArray(row) && row.length === width &&
+    row.every((v, i) => (i === priceAt ? v === null || Number.isFinite(v) : isStr(v)));
+  if (!p.items.every(goodRow)) return false;
+  if (p.ranks !== undefined && !isStrList(p.ranks)) return false;
+  if (p.aliases !== undefined && !(Array.isArray(p.aliases) &&
+    p.aliases.every((a) => Array.isArray(a) && a.length === 3 && isStr(a[0]) && isStr(a[1]) && isStrList(a[2])))) return false;
+  if (p.terms !== undefined && !(Array.isArray(p.terms) && p.terms.every(isStrList))) return false;
+  if (p.settings !== undefined && !isValidSettings(p.settings)) return false;
+  return true;
+}
+
+function isValidSettings(s) {
+  if (!s || typeof s !== 'object') return false;
+  const { idleSeconds: idle, warnSeconds: warn, shopName } = s;
+  return Number.isInteger(idle) && idle >= 30 && idle <= 3600 &&
+    Number.isInteger(warn) && warn >= 0 && warn <= 60 && warn < idle &&
+    (shopName === undefined || isStr(shopName));
 }
 
 export function loadCached() {
@@ -58,15 +75,20 @@ export function loadCached() {
   }
 }
 
+export function clearCached() {
+  try {
+    localStorage.removeItem(CONFIG.storageKey);
+  } catch {
+  }
+}
+
 export function saveCached(payload) {
   try {
     localStorage.setItem(CONFIG.storageKey, JSON.stringify(payload));
   } catch {
-    // 保存できなくても画面は動く（次に開いたときに取り直す）
   }
 }
 
-/** 最新の時刻だけを保存データに反映する（中身が同じで時刻だけ新しいとき） */
 export function touchCached(payload, updatedAt) {
   payload.updatedAt = updatedAt;
   saveCached(payload);

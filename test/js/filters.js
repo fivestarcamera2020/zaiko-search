@@ -1,7 +1,6 @@
-// 絞り込み欄（価格帯・コンディション・メーカー）。iPadOS の設定画面のような、チェックの付く行で並べる。
-import { t, rankText } from './i18n.js?v=6d6f5e619945';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=6d6f5e619945';
-import { icon } from './icons.js?v=6d6f5e619945';
+import { t, rankText } from './i18n.js?v=bb4a73b3469a';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=bb4a73b3469a';
+import { icon } from './icons.js?v=bb4a73b3469a';
 
 const MAKER_PREVIEW = 12;
 
@@ -38,15 +37,10 @@ function section(titleKey, role) {
   return { wrap, list };
 }
 
-/**
- * 絞り込み欄を描き直す。
- * ctx: { state, facets, ranks, onPrice(id), onRank(rank), onMaker(name), onToggleMakers() }
- */
 export function renderFilters(root, ctx) {
   const { state, facets } = ctx;
   const frag = document.createDocumentFragment();
 
-  // 価格帯（1つだけ選ぶ）
   const price = section('priceTitle', 'radiogroup');
   const labels = t('prices');
   PRICE_BANDS.forEach(([id], i) => {
@@ -56,7 +50,6 @@ export function renderFilters(root, ctx) {
     }));
   });
 
-  // コンディション（いくつでも選べる）
   const rank = section('rankTitle', 'group');
   [...ctx.ranks, ''].forEach((r) => {
     const count = facets.ranks.get(r) ?? 0;
@@ -68,7 +61,6 @@ export function renderFilters(root, ctx) {
     }));
   });
 
-  // メーカー（件数の多い順。最初は12件だけ）
   const maker = section('makerTitle', 'group');
   const names = [...new Set([...facets.makers.keys(), ...state.makers])]
     .sort((a, b) => {
@@ -90,18 +82,12 @@ export function renderFilters(root, ctx) {
     maker.wrap.append(more);
   }
 
-  // 並び：メーカー → 価格 → コンディション（メーカーで探すお客様が多いので一番上）
-  // 1件も出ないときなど、選べるものが1つもない見出しは出さない
   for (const g of [maker, rank]) g.wrap.hidden = g.list.children.length === 0;
   frag.append(maker.wrap, price.wrap, rank.wrap);
 
   root.replaceChildren(frag);
 }
 
-/**
- * 種類のボタンの列（検索欄の下）。いくつでも選べる。「すべて」で選んだものを外す。
- * ctx: { state, facets, total, onAll(), onCategory(id) }
- */
 export function renderCategoryBar(root, ctx) {
   const { state, facets } = ctx;
   const focused = root.contains(document.activeElement) ? document.activeElement.dataset.category : null;
@@ -125,7 +111,6 @@ export function renderCategoryBar(root, ctx) {
   if (focused) root.querySelector(`[data-category="${focused}"]`)?.focus();
 }
 
-// 「絞り込み」ボタンの数字。種類は画面に出ているので数えない。
 export function activeFilterCount(state) {
   return (state.price !== 'all' ? 1 : 0) + state.ranks.size + state.makers.size;
 }

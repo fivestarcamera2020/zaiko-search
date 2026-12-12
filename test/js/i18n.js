@@ -1,5 +1,4 @@
-// 言語の切り替え。画面の言葉は data-i18n などの属性で指定する。
-import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=6d6f5e619945';
+import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=bb4a73b3469a';
 
 let current = 'ja';
 
@@ -14,7 +13,6 @@ export function setLang(lang) {
   document.title = t('appTitle');
 }
 
-/** 言葉を取り出す。{n} などは vars で置き換える */
 export function t(key, vars = {}) {
   const table = STRINGS[current] ?? STRINGS.ja;
   const value = table[key] ?? STRINGS.ja[key] ?? key;
@@ -38,7 +36,6 @@ export function formatDateTime(iso) {
   }).format(d);
 }
 
-/** data-i18n（文字）、data-i18n-placeholder、data-i18n-label（aria-label）を訳す */
 export function applyTranslations(root) {
   root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });

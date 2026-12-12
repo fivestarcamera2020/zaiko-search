@@ -1,4 +1,3 @@
-// 画面で使う線のアイコン（1種類のそろったセット）。絵文字は使わない。
 const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   search: 'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.3 15.3L20 20',
@@ -27,7 +26,6 @@ export function icon(name, className = 'icon') {
   return svg;
 }
 
-/** HTML に書いた <span data-icon="search"></span> を SVG に置き換える */
 export function hydrateIcons(root = document) {
   root.querySelectorAll('[data-icon]').forEach((el) => {
     el.replaceWith(icon(el.dataset.icon, el.className || 'icon'));

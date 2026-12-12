@@ -1,6 +1,5 @@
-// 商品カードを描く。在庫表の文字は必ず textContent で入れる（HTML として扱わない）。
-import { t, rankText, formatYen, getLang } from './i18n.js?v=6d6f5e619945';
-import { OTHER_MAKER } from './search.js?v=6d6f5e619945';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=bb4a73b3469a';
+import { OTHER_MAKER } from './search.js?v=bb4a73b3469a';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -9,13 +8,8 @@ function el(tag, className, text) {
   return node;
 }
 
-// カード → 商品（タップで詳しい画面を開くときに使う）
 export const cardItem = new WeakMap();
 
-/**
- * foreign：海外名で探したときに大きく出す海外名（なければ null。そのときは商品名を大きく出す）
- * tappable：タップで詳しい画面を開くカードにする（詳しい画面の中の、いま見ている商品だけ false）
- */
 export function createCard(item, foreign = null, { tappable = true } = {}) {
   const card = el('article', 'card');
   if (tappable) {
@@ -67,7 +61,6 @@ export function createCard(item, foreign = null, { tappable = true } = {}) {
   return card;
 }
 
-/** results[from, to) を container の末尾に足す */
 export function appendCards(container, results, from, to, foreignFor = () => null) {
   const frag = document.createDocumentFragment();
   for (let i = from; i < to; i++) frag.append(createCard(results[i], foreignFor(results[i])));

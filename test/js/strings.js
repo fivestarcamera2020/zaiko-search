@@ -1,11 +1,8 @@
-// 画面の決まった言葉（6言語）。商品名の訳は translate.js と設定シートの「翻訳の辞書」。
-// 訳文は、その言語が分かるスタッフに一度見てもらうこと。
 
 export const LANGS = ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant', 'fr'];
 
 export const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', fr: 'fr-FR' };
 
-// ようこそ画面（挨拶と言語名は、その言語で書く）
 export const WELCOME = [
   { lang: 'ja', greet: 'いらっしゃいませ', name: '日本語' },
   { lang: 'en', greet: 'Welcome', name: 'English' },
@@ -28,7 +25,6 @@ export const STRINGS = {
     whereTitle: 'この商品の場所',
     nearbyTitle: '性能が近い商品',
     nearbyNone: '性能が近い商品は、いまありません',
-    // おすすめ診断
     quizOpen: 'おすすめ診断',
     quizTitle: 'おすすめ診断',
     quizQuestions: { style: 'どんな写真を撮りたいですか？', budget: 'ご予算は？', maker: '好きなメーカーはありますか？', color: '好きな色はありますか？', cond: '状態はどちらがいいですか？' },
@@ -457,7 +453,6 @@ export const STRINGS = {
     similarLens: '焦距和光圈相近的鏡頭',
     similarSeries: '同系列的相近機型',
   },
-  // フランス語（« » の内側と : の前は、改行しない空白  ）
   fr: {
     appTitle: 'Recherche de stock',
     searchLabel: 'Rechercher un produit',
@@ -548,7 +543,6 @@ export const STRINGS = {
   },
 };
 
-// コンディションの説明（店の言葉を元に訳したもの）
 export const RANK_TEXT = {
   ja: {
     N: '新品・未使用品',

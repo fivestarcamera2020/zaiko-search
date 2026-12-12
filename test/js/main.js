@@ -1,17 +1,16 @@
-// 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=6d6f5e619945';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=6d6f5e619945';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=6d6f5e619945';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=6d6f5e619945';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=6d6f5e619945';
-import { LANGS, WELCOME } from './strings.js?v=6d6f5e619945';
-import { appendCards, cardItem } from './render.js?v=6d6f5e619945';
-import { openDetail, closeDetail } from './detail.js?v=6d6f5e619945';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=6d6f5e619945';
-import { findSimilar } from './similar.js?v=6d6f5e619945';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=6d6f5e619945';
-import { createIdleTimer } from './kiosk.js?v=6d6f5e619945';
-import { hydrateIcons } from './icons.js?v=6d6f5e619945';
+import { CONFIG } from './config.js?v=bb4a73b3469a';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=bb4a73b3469a';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=bb4a73b3469a';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=bb4a73b3469a';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=bb4a73b3469a';
+import { LANGS, WELCOME } from './strings.js?v=bb4a73b3469a';
+import { appendCards, cardItem } from './render.js?v=bb4a73b3469a';
+import { openDetail, closeDetail } from './detail.js?v=bb4a73b3469a';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=bb4a73b3469a';
+import { findSimilar } from './similar.js?v=bb4a73b3469a';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=bb4a73b3469a';
+import { createIdleTimer } from './kiosk.js?v=bb4a73b3469a';
+import { hydrateIcons } from './icons.js?v=bb4a73b3469a';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -66,7 +65,6 @@ let rendered = 0;
 let lastCheck = 0;
 let checking = null;
 
-// ---------- データ ----------
 
 function setData(payload) {
   data = {
@@ -101,7 +99,6 @@ function setStale(isStale) {
   if (isStale && data) els.status.textContent = t('staleNote', { t: formatDateTime(data.payload.updatedAt) });
 }
 
-/** 版を確かめ、変わっていれば全件を取り直す。manual なら手動更新 */
 function checkForUpdate({ manual = false } = {}) {
   if (checking) return checking;
   lastCheck = Date.now();
@@ -132,10 +129,6 @@ function checkForUpdate({ manual = false } = {}) {
   return checking;
 }
 
-// ---------- 拡大させない（ホーム画面から開いたときと店頭モード） ----------
-// ホーム画面のアプリは、拡大されたままになると戻し方が分かりにくい。そこで、ホーム画面から開いたときと
-// 店頭モードでは指で広げる拡大も止め、拡大されてしまったら等倍に戻す。
-// ブラウザで開いたとき（お客様のスマホなど）は、文字を大きくして読めるよう拡大できるままにする。
 const VIEWPORT_FREE = 'width=device-width, initial-scale=1, viewport-fit=cover';
 const VIEWPORT_FIXED = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
 
@@ -146,7 +139,6 @@ function lockZoom() {
   meta.setAttribute('content', VIEWPORT_FIXED);
   const resetIfZoomed = () => {
     if ((window.visualViewport?.scale ?? 1) <= 1.01) return;
-    // 設定を一度ゆるめてから戻すと、iPad は等倍に戻る
     meta.setAttribute('content', VIEWPORT_FREE);
     requestAnimationFrame(() => meta.setAttribute('content', VIEWPORT_FIXED));
   };
@@ -154,9 +146,6 @@ function lockZoom() {
   window.addEventListener('pageshow', resetIfZoomed);
 }
 
-// ---------- 画面のプログラムが新しくなったら読み直す ----------
-// GitHub に新しい版を置いても、開いたままの画面は古いプログラムのまま動き続ける。
-// 公開中の版（version.json）と比べ、違っていたら、お客様の操作のじゃまにならないときに読み直す。
 let newAppWaiting = false;
 let lastAppCheck = 0;
 
@@ -170,12 +159,10 @@ async function checkAppVersion() {
       newAppWaiting = typeof version === 'string' && version !== '' && version !== CONFIG.appVersion;
     }
   } catch {
-    // 確かめられないときは今のまま使う
   }
   return newAppWaiting;
 }
 
-/** 新しい版があれば読み直す。読み直しても古いまま（端末の控えが古い）なら、15分は繰り返さない */
 function reloadForNewApp() {
   if (!newAppWaiting) return false;
   const key = `${CONFIG.storageKey}:reloaded`;
@@ -190,13 +177,11 @@ function reloadForNewApp() {
   return true;
 }
 
-/** 今すぐ読み直してよいか（店頭はようこそ画面のとき、ほかは画面を開いたばかりのとき） */
 async function checkApp({ now = false } = {}) {
   if (!(await checkAppVersion())) return;
   if (now || (KIOSK && !els.welcome.hidden)) reloadForNewApp();
 }
 
-// ---------- 検索と表示 ----------
 
 function update({ keepScroll = false } = {}) {
   if (!data) return;
@@ -221,7 +206,6 @@ function update({ keepScroll = false } = {}) {
   drawFilters();
 }
 
-/** 1件も出なかったときの「近い商品」（名前が近い・性能が近い）を出す */
 function renderSimilar(similar) {
   const groups = [];
   if (similar?.byName.length) groups.push([t('similarName'), similar.byName]);
@@ -305,7 +289,6 @@ function resetFilters() {
   update();
 }
 
-// ---------- 言語 ----------
 
 function changeLang(lang) {
   setLang(lang);
@@ -343,10 +326,7 @@ function closeLangMenu() {
   $$('[data-action="lang"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
-// ---------- ようこそ画面と、無操作で戻る処理 ----------
 
-// 「まもなく最初の画面に戻ります」は、詳しい画面・おすすめ診断・絞り込み（いちばん上の層に出る）が開いていれば、その中に入れて出す。
-// 外に置くと、その画面の下に隠れて見えない（読み上げもされない）
 let warnClosedAt = 0;
 function showIdleWarning(show) {
   const w = els.idleWarning;
@@ -358,8 +338,6 @@ function showIdleWarning(show) {
   }
   w.hidden = !show;
 }
-// お知らせは指が触れた瞬間に消える。そのタップは「続ける」だけにして、
-// 同じ指で下の商品を開いたり、詳しい画面の外側に当たって閉じたりしないようにする
 window.addEventListener('click', (e) => {
   if (Date.now() - warnClosedAt < 600) { e.preventDefault(); e.stopPropagation(); }
 }, true);
@@ -395,7 +373,6 @@ function buildWelcome() {
   }));
 }
 
-// 言語を選んだら、まず探す画面（真ん中の検索欄と、一覧へ進むボタン）を出す
 function enterApp(lang) {
   changeLang(lang);
   els.welcome.hidden = true;
@@ -406,7 +383,6 @@ function enterApp(lang) {
   if (KIOSK) idle.start();
 }
 
-/** 探す画面から一覧へ（query が空なら全部の一覧） */
 function showResults(query) {
   els.homeQ.blur();
   els.home.hidden = true;
@@ -435,7 +411,6 @@ function backToWelcome() {
   reloadForNewApp();
 }
 
-// ---------- 小さな部品 ----------
 
 let toastTimer = null;
 function toast(message) {
@@ -457,7 +432,6 @@ async function manualRefresh() {
   toast(result === 'failed' ? t('refreshFailed') : result === 'changed' ? t('refreshed') : t('upToDate'));
 }
 
-// ---------- つなぎ込み ----------
 
 function wire() {
   let composing = false;
@@ -471,10 +445,8 @@ function wire() {
   els.q.addEventListener('compositionend', () => { composing = false; onQuery(); });
   els.q.addEventListener('input', (e) => { if (!composing && !e.isComposing) onQuery(); else toggleClear(); });
   els.form.addEventListener('submit', (e) => { e.preventDefault(); els.q.blur(); });
-  // 探す画面：検索ボタン（キーボードの「検索」も）で結果へ、一覧ボタンで全部の一覧へ、言語ボタンでようこそ画面へ
   els.homeForm.addEventListener('submit', (e) => { e.preventDefault(); showResults(els.homeQ.value.trim()); });
   $('[data-action="browse"]').addEventListener('click', () => showResults(''));
-  // おすすめ診断（開くたびに、はじめから）
   $('[data-action="quiz"]').addEventListener('click', () => { if (data) openQuiz(els.quiz, () => data.items); });
   els.quiz.querySelector('[data-quiz-back]').addEventListener('click', quizBack);
   els.quiz.querySelector('[data-quiz-close]').addEventListener('click', () => closeQuiz(els.quiz));
@@ -490,7 +462,6 @@ function wire() {
   $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
   els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });
 
-  // 商品カードをタップ（または Enter・スペース）→ 商品の詳しい画面。詳しい画面の中の近い商品、診断の結果も同じ
   const openFromCard = (e) => {
     const card = e.target.closest?.('.card.is-tappable');
     const item = card && cardItem.get(card);
@@ -512,8 +483,6 @@ function wire() {
   document.addEventListener('click', (e) => { if (!els.langMenu.hidden && !els.langMenu.contains(e.target)) closeLangMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangMenu(); });
 
-  // 指やマウスで操作しているあいだは青い枠を出さない（iOS のアプリと同じ）。
-  // キーボードの Tab で動かしたときだけ枠を出す（つないだキーボードで使う人のため）。
   const root = document.documentElement;
   root.dataset.input = 'pointer';
   document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
@@ -527,7 +496,6 @@ function wire() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     if (Date.now() - lastCheck > CONFIG.recheckMinutes * 60 * 1000) checkForUpdate();
-    // 戻ってきたときは、新しい版が出ていればすぐ読み直す（まだ何も操作していないので）
     if (newAppWaiting) reloadForNewApp();
     else if (Date.now() - lastAppCheck > 60 * 1000) checkApp({ now: true });
   });
@@ -569,20 +537,29 @@ function start() {
   setView(prefs.view ?? 'cards');
 
   const cached = loadCached();
-  if (cached) setData(cached);
-  else els.loading.hidden = false;
+  let shown = false;
+  if (cached) {
+    try {
+      setData(cached);
+      shown = true;
+    } catch {
+      clearCached();
+    }
+  }
+  if (!shown) els.loading.hidden = false;
 
   if (KIOSK) {
-    // 一覧の上に「最初の画面へ」を出す（並びを変えるので、html に印を付ける）
     document.documentElement.classList.add('is-kiosk');
+    document.addEventListener('contextmenu', (e) => {
+      if (!(e.target instanceof Element && e.target.closest('input, textarea'))) e.preventDefault();
+    });
     $('.topbar-home').hidden = false;
     els.welcome.hidden = false;
   } else {
     els.app.hidden = false;
   }
   checkForUpdate();
-  // 開いたばかりで古い版だと分かったら、すぐ読み直す（端末に残っていた古いファイルで開いたとき）
   checkApp({ now: true });
 }
 
-start();
+if (window.top === window.self) start();

@@ -1,15 +1,9 @@
-// 商品の詳しい画面（設計書「商品の詳しい画面」）。
-// 商品・この商品の場所（地図）・性能が近い商品（店に入ってきたのが古い順）を、<dialog data-detail> に出す。
-import { t, getLang } from './i18n.js?v=6d6f5e619945';
-import { createCard, appendCards } from './render.js?v=6d6f5e619945';
-import { locateItem } from './location.js?v=6d6f5e619945';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=6d6f5e619945';
-import { findNearby } from './similar.js?v=6d6f5e619945';
+import { t, getLang } from './i18n.js?v=bb4a73b3469a';
+import { createCard, appendCards } from './render.js?v=bb4a73b3469a';
+import { locateItem } from './location.js?v=bb4a73b3469a';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=bb4a73b3469a';
+import { findNearby } from './similar.js?v=bb4a73b3469a';
 
-/**
- * dialog の中身を item で作り直して開く（開いていれば中身だけ替えて、いちばん上に戻す）
- * foreignFor：海外名で探したときの海外名（一覧のカードと同じ。なければ null）
- */
 export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const title = dialog.querySelector('[data-detail-title]');
   const body = dialog.querySelector('[data-detail-body]');
@@ -21,7 +15,6 @@ export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   card.classList.add('detail-card');
   body.append(card);
 
-  // この商品の場所
   const where = section('whereTitle');
   const loc = locateItem(item);
   const text = el('p', 'detail-where');
@@ -41,7 +34,6 @@ export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   }
   body.append(where);
 
-  // 性能が近い商品（店に入ってきたのが古い順）
   const near = section('nearbyTitle');
   const list = findNearby(items, item);
   if (list.length) {

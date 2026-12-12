@@ -1,11 +1,8 @@
-// おすすめ診断の画面（設計書「おすすめ診断」）。<dialog data-quiz> に質問を1問ずつ出し、最後に結果のカードを出す。
-// 結果のカードをタップしたときに詳しい画面を開くのは main.js（一覧のカードと同じ処理）。
-import { t } from './i18n.js?v=6d6f5e619945';
-import { appendCards } from './render.js?v=6d6f5e619945';
-import { OTHER_MAKER } from './search.js?v=6d6f5e619945';
-import { quizStep, QUIZ_LIMIT } from './quiz.js?v=6d6f5e619945';
+import { t } from './i18n.js?v=bb4a73b3469a';
+import { appendCards } from './render.js?v=bb4a73b3469a';
+import { OTHER_MAKER } from './search.js?v=bb4a73b3469a';
+import { quizStep, QUIZ_LIMIT } from './quiz.js?v=bb4a73b3469a';
 
-/** 色の答えに添える見本の色 */
 const SWATCH = {
   black: '#1c1c1e', silver: '#c7c7cc', white: '#ffffff', red: '#e5302f', blue: '#2f6fde', pink: '#f49ac1', gold: '#d4af37',
   brown: '#8b5a2b', gray: '#8e8e93', green: '#34a853', orange: '#f39c12', purple: '#8e44ad', yellow: '#f7d63c',
@@ -13,7 +10,6 @@ const SWATCH = {
 
 let ctx = null; // { dialog, getItems, answers, shown }
 
-/** はじめから開く。getItems は在庫の一覧を返す関数（1時間ごとの読み直しで変わるため、毎回取り出す） */
 export function openQuiz(dialog, getItems) {
   ctx = { dialog, getItems, answers: [], shown: QUIZ_LIMIT };
   render();
@@ -26,7 +22,6 @@ export function closeQuiz(dialog) {
   if (dialog.open) dialog.close();
 }
 
-/** 1つ前の質問に戻る */
 export function quizBack() {
   if (!ctx?.answers.length) return;
   ctx.answers.pop();
@@ -91,7 +86,6 @@ function optionButton(question, id, count) {
   return b;
 }
 
-/** 答えの言葉 [見出し, 添え書き] */
 function labelOf(question, id) {
   switch (question) {
     case 'style': return t('quizStyles')[id];
@@ -107,7 +101,6 @@ function resultView(step) {
   const { results } = step;
   const out = [el('h3', 'quiz-question', t('quizResultTitle', { n: num(results.length) }))];
 
-  // 選んだ答え（「こだわらない」は出さない）
   const chosen = ctx.answers.filter(({ a }) => a !== 'any');
   if (chosen.length) {
     const chips = el('div', 'quiz-chips');
