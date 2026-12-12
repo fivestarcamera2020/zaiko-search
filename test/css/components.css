@@ -227,6 +227,79 @@ button:disabled { cursor: default; opacity: 0.5; }
   .sheet { max-width: 640px; margin: auto auto 0; }
 }
 
+/* ---- 商品の詳しい画面（スマホは下から、iPad・PC はまんなかに出る） ---- */
+.card.is-tappable { cursor: pointer; transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
+.card.is-tappable:active { transform: scale(.985); }
+.detail { background: var(--bg); max-height: 92dvh; }
+.detail-head { gap: var(--s3); align-items: flex-start; }
+.detail-title { font-size: var(--fs-title); line-height: 1.3; overflow-wrap: anywhere; padding-top: var(--s2); }
+.detail-close { flex: none; background: var(--fill); border-radius: var(--r-pill); color: var(--text); border: 0; }
+.detail-body { padding: 0 var(--s5) max(var(--s6), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--s6); }
+/* 中身が縦に縮まないように（.card は overflow:hidden なので、そのままだと高さ 0 まで縮む） */
+.detail-body > * { flex: none; }
+.detail-section { display: flex; flex-direction: column; gap: var(--s3); }
+.detail-heading { margin: 0; font-size: 20px; font-weight: 700; }
+.detail-where { margin: 0; font-size: 19px; font-weight: 700; }
+.detail-where-note { margin: 0; font-size: 15px; color: var(--text-2); }
+.detail-none { margin: 0; color: var(--text-2); }
+.detail-map { background: #fafafc; border-radius: var(--r-card); padding: var(--s3); display: flex; justify-content: center; }
+.detail-map .floormap { width: 100%; height: auto; max-height: 420px; }
+.results.detail-nearby { padding: 0; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+@media (min-width: 700px) {
+  .sheet.detail { max-width: 760px; max-height: 90dvh; margin: auto; border-radius: var(--r-sheet); }
+}
+
+/* 地図（色は店の床の色分けに合わせた仮の色。暗い表示でも地図は明るいまま） */
+.floormap {
+  --z-u20: #248a3d;  --z-u20-bg: #e3f5e8;
+  --z-p20: #0060df;  --z-p20-bg: #e1edff;
+  --z-p30: #c45500;  --z-p30-bg: #fff0dc;
+  --z-p50: #d70015;  --z-p50-bg: #ffe3e1;
+  --z-new: #1c1c1e;  --z-new-bg: #ffd60a;
+  --z-film: #7a5c3a; --z-film-bg: #f1e9df;
+  --z-try: #c4123e;  --z-try-bg: #ffe4ea;
+  --z-acc: #3a3a3c;  --z-acc-bg: #ececf0;
+  --z-island: #636366; --z-island-bg: #f2f2f7;
+  --z-counter: #0071e3; --z-counter-bg: #e5f0fc; --z-counter-text: #0066cc;
+  display: block; font-family: var(--font);
+}
+.floormap text { text-anchor: middle; fill: #1c1c1e; pointer-events: none; }
+.floormap .fm-room { fill: #fafafc; stroke: #8e8e93; stroke-width: 6; stroke-linejoin: round; }
+.floormap .fm-door path { fill: none; stroke: var(--z-counter); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.floormap .fm-door-text { font-size: 18px; font-weight: 700; fill: var(--z-counter-text); }
+.floormap .fm-t1 { font-size: 26px; font-weight: 700; }
+.floormap .fm-t2 { font-size: 20px; }
+.floormap .fm-t2b { font-size: 22px; font-weight: 700; }
+.floormap .fm-t3 { font-size: 18px; font-weight: 700; }
+.floormap .fm-t4 { font-size: 19px; font-weight: 700; }
+.floormap .fm-t5 { font-size: 16px; }
+.floormap .fm-t6 { font-size: 15px; }
+.floormap .fm-t7 { font-size: 20px; font-weight: 700; }
+.floormap .fm-shape { stroke-width: 2.5; }
+.floormap .fm-p20 .fm-shape { fill: var(--z-p20-bg); stroke: var(--z-p20); }
+.floormap .fm-u20 .fm-shape { fill: var(--z-u20-bg); stroke: var(--z-u20); }
+.floormap .fm-p30 .fm-shape { fill: var(--z-p30-bg); stroke: var(--z-p30); }
+.floormap .fm-p50 .fm-shape { fill: var(--z-p50-bg); stroke: var(--z-p50); }
+.floormap .fm-try .fm-shape { fill: var(--z-try-bg); stroke: var(--z-try); }
+.floormap .fm-acc .fm-shape { fill: var(--z-acc-bg); stroke: var(--z-acc); }
+.floormap .fm-island .fm-shape { fill: var(--z-island-bg); stroke: var(--z-island); }
+.floormap .fm-counter .fm-shape { fill: var(--z-counter-bg); stroke: var(--z-counter); }
+.floormap .fm-strip { fill: var(--z-film-bg); stroke: var(--z-film); stroke-width: 2; }
+.floormap .fm-band { fill: var(--z-new-bg); stroke: var(--z-new); stroke-width: 2; }
+.floormap .fm-c-p20 { fill: var(--z-p20); }
+.floormap .fm-c-u20 { fill: var(--z-u20); }
+.floormap .fm-c-p30 { fill: var(--z-p30); }
+.floormap .fm-c-p50 { fill: var(--z-p50); }
+.floormap .fm-c-new { fill: var(--z-new); }
+.floormap .fm-c-try { fill: var(--z-try); }
+.floormap .fm-c-acc { fill: var(--z-acc); }
+.floormap .fm-c-island { fill: #3a3a3c; }
+.floormap .fm-c-counter { fill: var(--z-counter-text); }
+.floormap .fm-halo { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 10 6; opacity: 0; }
+.floormap.has-active .fm-zone:not(.is-active) { opacity: .35; }
+.floormap .fm-zone.is-active .fm-shape { stroke-width: 5; }
+.floormap .fm-zone.is-active .fm-halo { opacity: 1; }
+
 /* ---- ようこそ画面のボタン ---- */
 .welcome-btn {
   min-height: 84px; width: 100%;

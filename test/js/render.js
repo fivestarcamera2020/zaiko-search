@@ -1,6 +1,6 @@
 // 商品カードを描く。在庫表の文字は必ず textContent で入れる（HTML として扱わない）。
-import { t, rankText, formatYen, getLang } from './i18n.js?v=d2bc8ab96a7c';
-import { OTHER_MAKER } from './search.js?v=d2bc8ab96a7c';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=475314e53c43';
+import { OTHER_MAKER } from './search.js?v=475314e53c43';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -9,9 +9,21 @@ function el(tag, className, text) {
   return node;
 }
 
-/** foreign：海外名で探したときに大きく出す海外名（なければ null。そのときは商品名を大きく出す） */
-export function createCard(item, foreign = null) {
+// カード → 商品（タップで詳しい画面を開くときに使う）
+export const cardItem = new WeakMap();
+
+/**
+ * foreign：海外名で探したときに大きく出す海外名（なければ null。そのときは商品名を大きく出す）
+ * tappable：タップで詳しい画面を開くカードにする（詳しい画面の中の、いま見ている商品だけ false）
+ */
+export function createCard(item, foreign = null, { tappable = true } = {}) {
   const card = el('article', 'card');
+  if (tappable) {
+    card.classList.add('is-tappable');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button'); // 読み上げの名前はカードの中身（値段・状態も読まれる）
+    cardItem.set(card, item);
+  }
 
   if (item.image) {
     const img = el('img', 'card-image');

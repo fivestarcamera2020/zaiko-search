@@ -5,8 +5,8 @@
 //    レンズ … 焦点距離とF値（35mm f/1.4 → 28〜45mm くらい、f/1〜2 くらいのレンズ）
 //    機種   … 同じシリーズの近い型番（D850 → D810・D750、R6 → R5・R8）
 // どちらも、いま選んでいる絞り込み（種類・価格帯・コンディション・メーカー）の中から探す。
-import { expandQuery, normalize } from './normalize.js?v=d2bc8ab96a7c';
-import { matchesFilters } from './search.js?v=d2bc8ab96a7c';
+import { expandQuery, normalize } from './normalize.js?v=475314e53c43';
+import { matchesFilters } from './search.js?v=475314e53c43';
 
 const LIMIT = 8;
 // 在庫のうちこれより多くの商品に入っている言葉（EOS・NIKKOR など）は、それだけでは「名前が近い」としない
@@ -282,4 +282,75 @@ function tokensOf(text) {
 function wordsOf(item) {
   if (item.words === undefined) item.words = [...new Set(tokensOf(item.name))];
   return item.words;
+}
+
+// ---------- 商品の詳しい画面：性能が近い商品 ----------
+// 設計書「商品の詳しい画面」。近いものを NEARBY_LIMIT 点まで選び、店に入ってきたのが古い順（order の小さい順）に並べる。
+// 在庫表に性能の列はないので、商品名（型番・焦点距離・F値）と値段で決める。絞り込みは見ない。
+
+export const NEARBY_LIMIT = 12;
+const SAME_MAKER_PRICE = 0.3; // 同じメーカーなら値段 ±30％まで
+const ANY_MAKER_PRICE = 0.2; // ほかのメーカーは ±20％まで
+
+export function findNearby(items, item, limit = NEARBY_LIMIT) {
+  const category = item.category || '';
+  const lens = category === 'lens' ? parseLens(item.name) : null;
+  const models = lens ? [] : modelsOf(item);
+  const scored = [];
+  for (const it of items) {
+    if (it === item || (it.category || '') !== category) continue;
+    const s = lens ? lensScore(lens, it) : cameraScore(item, models, it);
+    if (s < Infinity) scored.push([s, it]);
+  }
+  return scored
+    .sort((a, b) => a[0] - b[0] || a[1].order - b[1].order)
+    .slice(0, limit)
+    .map(([, it]) => it)
+    .sort((a, b) => a.order - b.order);
+}
+
+function modelsOf(item) {
+  return wordsOf(item).map(parseModel).filter(Boolean);
+}
+
+// レンズ：焦点距離が約35％以内、F値の差が1.5段以内（「見つからないときの近い商品」と同じ基準）
+function lensScore(q, it) {
+  if (it.lens === undefined) it.lens = parseLens(it.name);
+  const l = it.lens;
+  if (!l) return Infinity;
+  const focal = focalDistance(q, l);
+  if (focal > 0.35) return Infinity;
+  let stops = 0;
+  if (q.f && l.f) {
+    stops = Math.abs(2 * Math.log2(l.f / q.f));
+    if (stops > 1.5) return Infinity;
+  } else if (q.f || l.f) {
+    stops = 0.5;
+  }
+  return focal + stops * 0.2;
+}
+
+// カメラなど：同じシリーズの近い型番（0〜0.5）→ 同じメーカーで値段が近い（1〜1.3）→ 値段が近い（2〜2.2）
+function cameraScore(item, models, it) {
+  let s = Infinity;
+  const sameMaker = item.maker === it.maker;
+  if (sameMaker) {
+    for (const m of modelsOf(it)) {
+      for (const q of models) {
+        if (q.head ? m.head !== q.head : (m.head !== '' || m.tail !== q.tail)) continue;
+        const rel = Math.abs(m.num - q.num) / Math.max(m.num, q.num, 1);
+        if (rel <= 0.5) s = Math.min(s, rel);
+      }
+    }
+  }
+  if (isPrice(item.price) && isPrice(it.price) && item.price > 0) {
+    const r = Math.abs(it.price - item.price) / item.price;
+    if (sameMaker && r <= SAME_MAKER_PRICE) s = Math.min(s, 1 + r);
+    if (r <= ANY_MAKER_PRICE) s = Math.min(s, 2 + r);
+  }
+  return s;
+}
+
+function isPrice(p) {
+  return typeof p === 'number' && Number.isFinite(p);
 }

@@ -1,15 +1,16 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=d2bc8ab96a7c';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=d2bc8ab96a7c';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=d2bc8ab96a7c';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=d2bc8ab96a7c';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=d2bc8ab96a7c';
-import { LANGS, WELCOME } from './strings.js?v=d2bc8ab96a7c';
-import { appendCards } from './render.js?v=d2bc8ab96a7c';
-import { findSimilar } from './similar.js?v=d2bc8ab96a7c';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=d2bc8ab96a7c';
-import { createIdleTimer } from './kiosk.js?v=d2bc8ab96a7c';
-import { hydrateIcons } from './icons.js?v=d2bc8ab96a7c';
+import { CONFIG } from './config.js?v=475314e53c43';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=475314e53c43';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=475314e53c43';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=475314e53c43';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=475314e53c43';
+import { LANGS, WELCOME } from './strings.js?v=475314e53c43';
+import { appendCards, cardItem } from './render.js?v=475314e53c43';
+import { openDetail, closeDetail } from './detail.js?v=475314e53c43';
+import { findSimilar } from './similar.js?v=475314e53c43';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=475314e53c43';
+import { createIdleTimer } from './kiosk.js?v=475314e53c43';
+import { hydrateIcons } from './icons.js?v=475314e53c43';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -28,6 +29,7 @@ const els = {
   homeQ: $('#home-q'),
   browseLabel: $('[data-browse-label]'),
   similar: $('[data-similar]'),
+  detail: $('[data-detail]'),
   q: $('#q'),
   form: $('[data-search-form]'),
   clear: $('[data-action="clear"]'),
@@ -341,14 +343,33 @@ function closeLangMenu() {
 
 // ---------- ようこそ画面と、無操作で戻る処理 ----------
 
+// 「まもなく最初の画面に戻ります」は、詳しい画面・絞り込み（いちばん上の層に出る）が開いていれば、その中に入れて出す。
+// 外に置くと、その画面の下に隠れて見えない（読み上げもされない）
+let warnClosedAt = 0;
+function showIdleWarning(show) {
+  const w = els.idleWarning;
+  if (show) {
+    const host = [els.detail, els.sheet].find((d) => d.open) ?? document.body;
+    if (w.parentElement !== host) host.append(w);
+  } else if (!w.hidden) {
+    warnClosedAt = Date.now();
+  }
+  w.hidden = !show;
+}
+// お知らせは指が触れた瞬間に消える。そのタップは「続ける」だけにして、
+// 同じ指で下の商品を開いたり、詳しい画面の外側に当たって閉じたりしないようにする
+window.addEventListener('click', (e) => {
+  if (Date.now() - warnClosedAt < 600) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+
 const idle = createIdleTimer({
   getSeconds: () => ({
     idle: data?.settings.idleSeconds ?? DEFAULT_SETTINGS.idleSeconds,
     warn: data?.settings.warnSeconds ?? DEFAULT_SETTINGS.warnSeconds,
   }),
   onWarn: (remain) => {
-    els.idleWarning.hidden = remain == null;
     if (remain != null) els.idleText.textContent = t('idleWarning', { s: remain });
+    showIdleWarning(remain != null);
   },
   onTimeout: () => backToWelcome(),
 });
@@ -396,6 +417,7 @@ function showResults(query) {
 
 function backToWelcome() {
   if (els.sheet.open) els.sheet.close();
+  closeDetail(els.detail);
   closeLangMenu();
   document.activeElement?.blur?.();
   state.showAllMakers = false;
@@ -459,6 +481,23 @@ function wire() {
   $$('[data-action="open-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.showModal()));
   $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
   els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });
+
+  // 商品カードをタップ（または Enter・スペース）→ 商品の詳しい画面。詳しい画面の中の近い商品も同じ
+  const openFromCard = (e) => {
+    const card = e.target.closest?.('.card.is-tappable');
+    const item = card && cardItem.get(card);
+    if (!item || !data) return;
+    e.preventDefault();
+    openDetail(els.detail, item, { items: data.items, foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models) });
+  };
+  for (const box of [els.results, els.similar, els.detail]) {
+    box.addEventListener('click', openFromCard);
+    box.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.card.is-tappable')) openFromCard(e);
+    });
+  }
+  els.detail.querySelector('[data-detail-close]').addEventListener('click', () => closeDetail(els.detail));
+  els.detail.addEventListener('click', (e) => { if (e.target === els.detail) closeDetail(els.detail); });
 
   $$('[data-action="lang"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openLangMenu(b); }));
   els.langMenu.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { closeLangMenu(); changeLang(b.dataset.lang); }));
