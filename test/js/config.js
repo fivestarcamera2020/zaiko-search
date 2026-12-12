@@ -6,6 +6,8 @@ export const CONFIG = Object.freeze({
   // 端末に保存するときの名前。本番（/）とテスト（/test/）は同じ github.io の中なので、名前で分ける
   storageKey: 'zaiko-search:test:v1',
   prefsKey: 'zaiko-search:test:prefs',
+  // 画面のプログラムの版（tools/build-site.mjs が公開のたびに書き換える）。'dev' のときは版を確かめない
+  appVersion: 'fb70f6c35743',
   pageSize: 40,
   recheckMinutes: 60,
   requestTimeoutMs: 20000,

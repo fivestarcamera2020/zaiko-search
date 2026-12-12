@@ -1,5 +1,5 @@
 // 言語の切り替え。画面の言葉は data-i18n などの属性で指定する。
-import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js';
+import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=fb70f6c35743';
 
 let current = 'ja';
 

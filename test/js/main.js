@@ -1,14 +1,14 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js';
-import { buildAliasTable, buildModelIndex } from './normalize.js';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js';
-import { LANGS, WELCOME } from './strings.js';
-import { appendCards } from './render.js';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js';
-import { createIdleTimer } from './kiosk.js';
-import { hydrateIcons } from './icons.js';
+import { CONFIG } from './config.js?v=fb70f6c35743';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=fb70f6c35743';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=fb70f6c35743';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=fb70f6c35743';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=fb70f6c35743';
+import { LANGS, WELCOME } from './strings.js?v=fb70f6c35743';
+import { appendCards } from './render.js?v=fb70f6c35743';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=fb70f6c35743';
+import { createIdleTimer } from './kiosk.js?v=fb70f6c35743';
+import { hydrateIcons } from './icons.js?v=fb70f6c35743';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -115,6 +115,48 @@ function checkForUpdate({ manual = false } = {}) {
     }
   })();
   return checking;
+}
+
+// ---------- 画面のプログラムが新しくなったら読み直す ----------
+// GitHub に新しい版を置いても、開いたままの画面は古いプログラムのまま動き続ける。
+// 公開中の版（version.json）と比べ、違っていたら、お客様の操作のじゃまにならないときに読み直す。
+let newAppWaiting = false;
+let lastAppCheck = 0;
+
+async function checkAppVersion() {
+  if (CONFIG.appVersion === 'dev') return false;
+  lastAppCheck = Date.now();
+  try {
+    const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const { version } = await res.json();
+      newAppWaiting = typeof version === 'string' && version !== '' && version !== CONFIG.appVersion;
+    }
+  } catch {
+    // 確かめられないときは今のまま使う
+  }
+  return newAppWaiting;
+}
+
+/** 新しい版があれば読み直す。読み直しても古いまま（端末の控えが古い）なら、15分は繰り返さない */
+function reloadForNewApp() {
+  if (!newAppWaiting) return false;
+  const key = `${CONFIG.storageKey}:reloaded`;
+  try {
+    const last = Number(sessionStorage.getItem(key)) || 0;
+    if (Date.now() - last < 15 * 60 * 1000) return false;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
+
+/** 今すぐ読み直してよいか（店頭はようこそ画面のとき、ほかは画面を開いたばかりのとき） */
+async function checkApp({ now = false } = {}) {
+  if (!(await checkAppVersion())) return;
+  if (now || (KIOSK && !els.welcome.hidden)) reloadForNewApp();
 }
 
 // ---------- 検索と表示 ----------
@@ -288,6 +330,7 @@ function backToWelcome() {
   els.app.hidden = true;
   els.welcome.hidden = false;
   window.scrollTo({ top: 0 });
+  reloadForNewApp();
 }
 
 // ---------- 小さな部品 ----------
@@ -307,6 +350,7 @@ function toggleClear() {
 async function manualRefresh() {
   els.refreshButtons.forEach((b) => { b.disabled = true; b.classList.add('is-busy'); });
   const result = await checkForUpdate({ manual: true });
+  if (await checkAppVersion() && reloadForNewApp()) return;
   els.refreshButtons.forEach((b) => { b.disabled = false; b.classList.remove('is-busy'); });
   toast(result === 'failed' ? t('refreshFailed') : result === 'changed' ? t('refreshed') : t('upToDate'));
 }
@@ -351,9 +395,13 @@ function wire() {
     if (entries.some((en) => en.isIntersecting)) renderMore();
   }, { rootMargin: '800px 0px' }).observe(els.sentinel);
 
-  setInterval(() => checkForUpdate(), CONFIG.recheckMinutes * 60 * 1000);
+  setInterval(() => { checkForUpdate(); checkApp(); }, CONFIG.recheckMinutes * 60 * 1000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastCheck > CONFIG.recheckMinutes * 60 * 1000) checkForUpdate();
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastCheck > CONFIG.recheckMinutes * 60 * 1000) checkForUpdate();
+    // 戻ってきたときは、新しい版が出ていればすぐ読み直す（まだ何も操作していないので）
+    if (newAppWaiting) reloadForNewApp();
+    else if (Date.now() - lastAppCheck > 60 * 1000) checkApp({ now: true });
   });
 }
 
@@ -401,6 +449,8 @@ function start() {
     els.app.hidden = false;
   }
   checkForUpdate();
+  // 開いたばかりで古い版だと分かったら、すぐ読み直す（端末に残っていた古いファイルで開いたとき）
+  checkApp({ now: true });
 }
 
 start();
