@@ -17,10 +17,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>在庫検索</title>
-<link rel="stylesheet" href="css/tokens.css?v=249359a279e2">
-<link rel="stylesheet" href="css/layout.css?v=249359a279e2">
-<link rel="stylesheet" href="css/components.css?v=249359a279e2">
-<script type="module" src="js/main.js?v=249359a279e2"></script>
+<link rel="stylesheet" href="css/tokens.css?v=04bc092e8aa4">
+<link rel="stylesheet" href="css/layout.css?v=04bc092e8aa4">
+<link rel="stylesheet" href="css/components.css?v=04bc092e8aa4">
+<script type="module" src="js/main.js?v=04bc092e8aa4"></script>
 </head>
 <body>
 <noscript><p class="noscript">このページを表示するには JavaScript を有効にしてください。</p></noscript>
@@ -30,6 +30,26 @@
   <h1 class="visually-hidden" data-i18n="appTitle">在庫検索</h1>
   <p class="welcome-shop" data-shop-name hidden></p>
   <div class="welcome-list" data-welcome-list></div>
+</section>
+
+<!-- 探す画面（店頭で言語を選んだあと）。真ん中の検索欄で探すか、一覧へ進む -->
+<section id="home" class="home" hidden>
+  <button type="button" class="btn glass home-lang" data-action="to-welcome">
+    <span data-icon="globe"></span><span data-i18n="language">言語</span>
+  </button>
+  <div class="home-center">
+    <p class="welcome-shop" data-shop-name hidden></p>
+    <h1 class="home-title" data-i18n="appTitle">在庫検索</h1>
+    <form class="search glass home-search" role="search" data-home-form>
+      <label for="home-q" class="visually-hidden" data-i18n="searchLabel">商品を検索</label>
+      <span class="icon search-icon" data-icon="search"></span>
+      <input id="home-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="100" data-i18n-placeholder="searchPlaceholder">
+      <button type="submit" class="btn-primary home-go" data-i18n="searchGo">検索</button>
+    </form>
+    <button type="button" class="btn glass home-browse" data-action="browse">
+      <span data-icon="cards"></span><span data-browse-label></span>
+    </button>
+  </div>
 </section>
 
 <div id="app" class="app" hidden>
@@ -93,6 +113,8 @@
       <p class="state-text" data-i18n="noResultsHint">言葉を減らすか、条件をリセットしてください。</p>
       <button type="button" class="btn-primary" data-action="reset" data-i18n="reset">条件をリセット</button>
     </div>
+    <!-- 1件も出なかったときの「近い商品」（名前が近い・性能が近い） -->
+    <div class="similar" data-similar hidden></div>
     <div class="state" data-loading hidden>
       <span class="spinner" aria-hidden="true"></span>
       <p class="state-text" data-i18n="loading">在庫データを読み込んでいます</p>

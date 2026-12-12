@@ -1,6 +1,6 @@
 // 検索・絞り込み・並べ替え。すべて端末の中で行う（サーバーに検索語は送らない）。
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=249359a279e2';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=249359a279e2';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=04bc092e8aa4';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=04bc092e8aa4';
 
 export const OTHER_MAKER = 'その他';
 
@@ -76,6 +76,14 @@ function inBand(price, id) {
   if (price == null) return false;
   const [, low, high] = priceBand(id);
   return (low == null || price > low) && (high == null || price <= high);
+}
+
+/** 検索語以外の絞り込み（種類・価格帯・コンディション・メーカー）に合うか */
+export function matchesFilters(it, state) {
+  return inBand(it.price, state.price)
+    && (state.ranks.size === 0 || state.ranks.has(it.rank))
+    && (state.makers.size === 0 || state.makers.has(it.maker))
+    && (state.categories.size === 0 || state.categories.has(it.category));
 }
 
 function matchesQuery(item, groups) {

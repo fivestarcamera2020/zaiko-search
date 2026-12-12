@@ -67,6 +67,11 @@ export const STRINGS = {
     upToDate: 'すでに最新のデータです',
     refreshFailed: '更新できませんでした。しばらくしてからお試しください',
     idleWarning: 'まもなく最初の画面に戻ります（残り{s}秒）。画面に触れると続けられます。',
+    searchGo: '検索',
+    browseAll: 'すべての在庫を見る（{n}点）',
+    similarName: '名前が近い商品',
+    similarLens: '焦点距離・明るさが近いレンズ',
+    similarSeries: '同じシリーズの近い機種',
   },
   en: {
     appTitle: 'Stock Search',
@@ -119,6 +124,11 @@ export const STRINGS = {
     upToDate: 'Already up to date',
     refreshFailed: 'Could not refresh. Please try again later.',
     idleWarning: 'Returning to the start screen in {s} seconds. Touch the screen to continue.',
+    searchGo: 'Search',
+    browseAll: 'Browse all stock ({n} items)',
+    similarName: 'Items with similar names',
+    similarLens: 'Lenses with similar focal length and aperture',
+    similarSeries: 'Similar models in the same series',
   },
   ko: {
     appTitle: '재고 검색',
@@ -171,6 +181,11 @@ export const STRINGS = {
     upToDate: '이미 최신 데이터입니다',
     refreshFailed: '업데이트하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     idleWarning: '{s}초 후 처음 화면으로 돌아갑니다. 화면을 터치하면 계속 이용할 수 있습니다.',
+    searchGo: '검색',
+    browseAll: '전체 재고 보기 ({n}개)',
+    similarName: '이름이 비슷한 상품',
+    similarLens: '초점거리·밝기가 비슷한 렌즈',
+    similarSeries: '같은 시리즈의 비슷한 모델',
   },
   'zh-Hans': {
     appTitle: '库存查询',
@@ -223,6 +238,11 @@ export const STRINGS = {
     upToDate: '已经是最新数据',
     refreshFailed: '更新失败，请稍后再试。',
     idleWarning: '{s} 秒后将返回初始画面。触摸屏幕即可继续使用。',
+    searchGo: '搜索',
+    browseAll: '查看全部库存（{n}件）',
+    similarName: '名称相近的商品',
+    similarLens: '焦距和光圈相近的镜头',
+    similarSeries: '同系列的相近机型',
   },
   'zh-Hant': {
     appTitle: '庫存查詢',
@@ -275,6 +295,11 @@ export const STRINGS = {
     upToDate: '已經是最新資料',
     refreshFailed: '無法更新，請稍後再試。',
     idleWarning: '{s} 秒後將返回初始畫面。觸碰螢幕即可繼續使用。',
+    searchGo: '搜尋',
+    browseAll: '查看全部庫存（{n}件）',
+    similarName: '名稱相近的商品',
+    similarLens: '焦距和光圈相近的鏡頭',
+    similarSeries: '同系列的相近機型',
   },
   // フランス語（« » の内側と : の前は、改行しない空白  ）
   fr: {
@@ -328,6 +353,11 @@ export const STRINGS = {
     upToDate: 'Déjà à jour',
     refreshFailed: 'Échec de l’actualisation. Veuillez réessayer plus tard.',
     idleWarning: 'Retour à l’écran d’accueil dans {s} secondes. Touchez l’écran pour continuer.',
+    searchGo: 'Rechercher',
+    browseAll: 'Voir tout le stock ({n} articles)',
+    similarName: 'Articles au nom proche',
+    similarLens: 'Objectifs de focale et d’ouverture proches',
+    similarSeries: 'Modèles proches de la même série',
   },
 };
 

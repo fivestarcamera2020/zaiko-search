@@ -1,14 +1,15 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=249359a279e2';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=249359a279e2';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=249359a279e2';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=249359a279e2';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=249359a279e2';
-import { LANGS, WELCOME } from './strings.js?v=249359a279e2';
-import { appendCards } from './render.js?v=249359a279e2';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=249359a279e2';
-import { createIdleTimer } from './kiosk.js?v=249359a279e2';
-import { hydrateIcons } from './icons.js?v=249359a279e2';
+import { CONFIG } from './config.js?v=04bc092e8aa4';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=04bc092e8aa4';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=04bc092e8aa4';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=04bc092e8aa4';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=04bc092e8aa4';
+import { LANGS, WELCOME } from './strings.js?v=04bc092e8aa4';
+import { appendCards } from './render.js?v=04bc092e8aa4';
+import { findSimilar } from './similar.js?v=04bc092e8aa4';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=04bc092e8aa4';
+import { createIdleTimer } from './kiosk.js?v=04bc092e8aa4';
+import { hydrateIcons } from './icons.js?v=04bc092e8aa4';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -22,6 +23,11 @@ const els = {
   welcome: $('#welcome'),
   welcomeList: $('[data-welcome-list]'),
   app: $('#app'),
+  home: $('#home'),
+  homeForm: $('[data-home-form]'),
+  homeQ: $('#home-q'),
+  browseLabel: $('[data-browse-label]'),
+  similar: $('[data-similar]'),
   q: $('#q'),
   form: $('[data-search-form]'),
   clear: $('[data-action="clear"]'),
@@ -73,7 +79,12 @@ function setData(payload) {
   els.loading.hidden = true;
   els.unavailable.hidden = true;
   updateDataTime();
+  updateBrowseLabel();
   update({ keepScroll: true });
+}
+
+function updateBrowseLabel() {
+  els.browseLabel.textContent = t('browseAll', { n: data ? data.items.length.toLocaleString() : '…' });
 }
 
 function updateDataTime() {
@@ -199,10 +210,31 @@ function update({ keepScroll = false } = {}) {
   if (n === 0) {
     els.emptyTitle.textContent = state.query.trim() ? t('noResultsQuery', { q: state.query.trim() }) : t('noResults');
   }
+  renderSimilar(n === 0 && state.query.trim() ? findSimilar(data.items, state, data.aliasTable) : null);
   const active = activeFilterCount(state);
   els.filterCount.textContent = active ? String(active) : '';
   els.filterCount.hidden = !active;
   drawFilters();
+}
+
+/** 1件も出なかったときの「近い商品」（名前が近い・性能が近い）を出す */
+function renderSimilar(similar) {
+  const groups = [];
+  if (similar?.byName.length) groups.push([t('similarName'), similar.byName]);
+  if (similar?.bySpec.length) groups.push([t(similar.specKind === 'lens' ? 'similarLens' : 'similarSeries'), similar.bySpec]);
+  els.similar.replaceChildren(...groups.map(([title, list]) => {
+    const section = document.createElement('section');
+    section.className = 'similar-group';
+    const heading = document.createElement('h2');
+    heading.className = 'similar-title';
+    heading.textContent = title;
+    const grid = document.createElement('div');
+    grid.className = `results similar-results ${state.view === 'list' ? 'is-list' : 'is-cards'}`;
+    appendCards(grid, list, 0, list.length);
+    section.append(heading, grid);
+    return section;
+  }));
+  els.similar.hidden = groups.length === 0;
 }
 
 function renderMore() {
@@ -243,6 +275,10 @@ function setView(view) {
   state.view = view === 'list' ? 'list' : 'cards';
   els.results.classList.toggle('is-list', state.view === 'list');
   els.results.classList.toggle('is-cards', state.view === 'cards');
+  els.similar.querySelectorAll('.similar-results').forEach((g) => {
+    g.classList.toggle('is-list', state.view === 'list');
+    g.classList.toggle('is-cards', state.view === 'cards');
+  });
   $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
   savePrefs();
 }
@@ -271,6 +307,7 @@ function changeLang(lang) {
   setLang(lang);
   buildSortOptions();
   updateDataTime();
+  updateBrowseLabel();
   setStale(!els.status.hidden);
   if (data) update({ keepScroll: true });
   savePrefs();
@@ -335,11 +372,26 @@ function buildWelcome() {
   }));
 }
 
+// 言語を選んだら、まず探す画面（真ん中の検索欄と、一覧へ進むボタン）を出す
 function enterApp(lang) {
   changeLang(lang);
   els.welcome.hidden = true;
-  els.app.hidden = false;
+  els.app.hidden = true;
+  els.homeQ.value = '';
+  els.home.hidden = false;
+  window.scrollTo({ top: 0 });
   if (KIOSK) idle.start();
+}
+
+/** 探す画面から一覧へ（query が空なら全部の一覧） */
+function showResults(query) {
+  els.homeQ.blur();
+  els.home.hidden = true;
+  els.app.hidden = false;
+  els.q.value = query;
+  state.query = query;
+  toggleClear();
+  update();
 }
 
 function backToWelcome() {
@@ -350,6 +402,9 @@ function backToWelcome() {
   setView('cards');
   resetFilters();
   els.app.hidden = true;
+  els.home.hidden = true;
+  els.homeQ.value = '';
+  els.homeQ.blur();
   els.welcome.hidden = false;
   window.scrollTo({ top: 0 });
   reloadForNewApp();
@@ -391,6 +446,10 @@ function wire() {
   els.q.addEventListener('compositionend', () => { composing = false; onQuery(); });
   els.q.addEventListener('input', (e) => { if (!composing && !e.isComposing) onQuery(); else toggleClear(); });
   els.form.addEventListener('submit', (e) => { e.preventDefault(); els.q.blur(); });
+  // 探す画面：検索ボタン（キーボードの「検索」も）で結果へ、一覧ボタンで全部の一覧へ、言語ボタンでようこそ画面へ
+  els.homeForm.addEventListener('submit', (e) => { e.preventDefault(); showResults(els.homeQ.value.trim()); });
+  $('[data-action="browse"]').addEventListener('click', () => showResults(''));
+  $('[data-action="to-welcome"]').addEventListener('click', backToWelcome);
   els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); els.q.focus(); });
 
   els.sort.addEventListener('change', () => { state.sort = SORTS.includes(els.sort.value) ? els.sort.value : 'new'; update(); });
