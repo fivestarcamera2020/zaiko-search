@@ -1,7 +1,7 @@
 // 地下1階の地図（設計書「商品の詳しい画面」）。
 // 形と棚の位置は、持ち主の手書きの図（12/12）から作った下書き web/dev/floormap.html と同じ。上が売り場の奥。
 // スタッフ専用・エレベーターは描かない。DOM は関数の中だけで使う（node のテストで import できるように）。
-import { t } from './i18n.js?v=475314e53c43';
+import { t } from './i18n.js?v=2ac4a14cd086';
 
 // 場所の棚（location.js の B1_ZONES と 'try'）→ 地図の上で光らせるまとまり
 export const MAP_GROUPS = Object.freeze({ new: 'np', p50: 'np', p30: 'p30', p20: 'p20', u20: 'uf', film: 'uf', try: 'try' });

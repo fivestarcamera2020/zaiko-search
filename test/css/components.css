@@ -221,7 +221,9 @@ button:disabled { cursor: default; opacity: 0.5; }
 .sheet::backdrop { background: var(--backdrop); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s4) var(--s4) var(--s2) var(--s5); }
 .sheet-title { margin: 0; font-size: var(--fs-title); font-weight: 700; }
-.sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+/* flex: 1（伸び縮みの元 0）だと、iPad・iPhone の Safari では中身の高さが 0 と数えられ、パネルが見出しだけにつぶれる。
+   元を中身の高さ（auto）にして、入りきらないぶんは縮めて中でスクロールさせる */
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sheet-foot { padding: var(--s3) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 @media (min-width: 700px) {
   .sheet { max-width: 640px; margin: auto auto 0; }
@@ -230,7 +232,8 @@ button:disabled { cursor: default; opacity: 0.5; }
 /* ---- 商品の詳しい画面（スマホは下から、iPad・PC はまんなかに出る） ---- */
 .card.is-tappable { cursor: pointer; transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
 .card.is-tappable:active { transform: scale(.985); }
-.detail { background: var(--bg); max-height: 92dvh; }
+/* 高さを決めておく（Safari でつぶれないように。商品を切り替えても大きさが変わらない） */
+.detail { background: var(--bg); height: 92dvh; max-height: 92dvh; }
 .detail-head { gap: var(--s3); align-items: flex-start; }
 .detail-title { font-size: var(--fs-title); line-height: 1.3; overflow-wrap: anywhere; padding-top: var(--s2); }
 .detail-close { flex: none; background: var(--fill); border-radius: var(--r-pill); color: var(--text); border: 0; }
@@ -246,7 +249,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .detail-map .floormap { width: 100%; height: auto; max-height: 420px; }
 .results.detail-nearby { padding: 0; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 @media (min-width: 700px) {
-  .sheet.detail { max-width: 760px; max-height: 90dvh; margin: auto; border-radius: var(--r-sheet); }
+  .sheet.detail { max-width: 760px; height: 90dvh; max-height: 90dvh; margin: auto; border-radius: var(--r-sheet); }
 }
 
 /* 地図（色は店の床の色分けに合わせた仮の色。暗い表示でも地図は明るいまま） */

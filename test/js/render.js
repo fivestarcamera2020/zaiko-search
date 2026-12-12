@@ -1,6 +1,6 @@
 // 商品カードを描く。在庫表の文字は必ず textContent で入れる（HTML として扱わない）。
-import { t, rankText, formatYen, getLang } from './i18n.js?v=475314e53c43';
-import { OTHER_MAKER } from './search.js?v=475314e53c43';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=2ac4a14cd086';
+import { OTHER_MAKER } from './search.js?v=2ac4a14cd086';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

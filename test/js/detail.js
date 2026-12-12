@@ -1,10 +1,10 @@
 // 商品の詳しい画面（設計書「商品の詳しい画面」）。
 // 商品・この商品の場所（地図）・性能が近い商品（店に入ってきたのが古い順）を、<dialog data-detail> に出す。
-import { t, getLang } from './i18n.js?v=475314e53c43';
-import { createCard, appendCards } from './render.js?v=475314e53c43';
-import { locateItem } from './location.js?v=475314e53c43';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=475314e53c43';
-import { findNearby } from './similar.js?v=475314e53c43';
+import { t, getLang } from './i18n.js?v=2ac4a14cd086';
+import { createCard, appendCards } from './render.js?v=2ac4a14cd086';
+import { locateItem } from './location.js?v=2ac4a14cd086';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=2ac4a14cd086';
+import { findNearby } from './similar.js?v=2ac4a14cd086';
 
 /**
  * dialog の中身を item で作り直して開く（開いていれば中身だけ替えて、いちばん上に戻す）

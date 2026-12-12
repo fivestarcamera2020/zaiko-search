@@ -1,16 +1,16 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=475314e53c43';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=475314e53c43';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=475314e53c43';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=475314e53c43';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=475314e53c43';
-import { LANGS, WELCOME } from './strings.js?v=475314e53c43';
-import { appendCards, cardItem } from './render.js?v=475314e53c43';
-import { openDetail, closeDetail } from './detail.js?v=475314e53c43';
-import { findSimilar } from './similar.js?v=475314e53c43';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=475314e53c43';
-import { createIdleTimer } from './kiosk.js?v=475314e53c43';
-import { hydrateIcons } from './icons.js?v=475314e53c43';
+import { CONFIG } from './config.js?v=2ac4a14cd086';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=2ac4a14cd086';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=2ac4a14cd086';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=2ac4a14cd086';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=2ac4a14cd086';
+import { LANGS, WELCOME } from './strings.js?v=2ac4a14cd086';
+import { appendCards, cardItem } from './render.js?v=2ac4a14cd086';
+import { openDetail, closeDetail } from './detail.js?v=2ac4a14cd086';
+import { findSimilar } from './similar.js?v=2ac4a14cd086';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=2ac4a14cd086';
+import { createIdleTimer } from './kiosk.js?v=2ac4a14cd086';
+import { hydrateIcons } from './icons.js?v=2ac4a14cd086';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
