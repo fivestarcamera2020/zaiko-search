@@ -1,5 +1,5 @@
 // GAS の窓口との通信と、端末への保存。
-import { CONFIG } from './config.js?v=fb70f6c35743';
+import { CONFIG } from './config.js?v=249359a279e2';
 
 async function getJson(url) {
   const controller = new AbortController();

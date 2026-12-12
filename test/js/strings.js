@@ -1,9 +1,9 @@
-// 画面の決まった言葉（5言語）。商品名は訳さない。
+// 画面の決まった言葉（6言語）。商品名の訳は translate.js と設定シートの「翻訳の辞書」。
 // 訳文は、その言語が分かるスタッフに一度見てもらうこと。
 
-export const LANGS = ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant'];
+export const LANGS = ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant', 'fr'];
 
-export const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW' };
+export const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', fr: 'fr-FR' };
 
 // ようこそ画面（挨拶と言語名は、その言語で書く）
 export const WELCOME = [
@@ -12,6 +12,7 @@ export const WELCOME = [
   { lang: 'ko', greet: '어서 오세요', name: '한국어' },
   { lang: 'zh-Hans', greet: '欢迎光临', name: '简体中文' },
   { lang: 'zh-Hant', greet: '歡迎光臨', name: '繁體中文' },
+  { lang: 'fr', greet: 'Bienvenue', name: 'Français' },
 ];
 
 export const STRINGS = {
@@ -275,6 +276,59 @@ export const STRINGS = {
     refreshFailed: '無法更新，請稍後再試。',
     idleWarning: '{s} 秒後將返回初始畫面。觸碰螢幕即可繼續使用。',
   },
+  // フランス語（« » の内側と : の前は、改行しない空白  ）
+  fr: {
+    appTitle: 'Recherche de stock',
+    searchLabel: 'Rechercher un produit',
+    searchPlaceholder: 'Marque, produit, modèle ou n°',
+    clearSearch: 'Effacer la recherche',
+    reset: 'Réinitialiser les filtres',
+    resetShort: 'Réinitialiser',
+    filters: 'Filtres',
+    close: 'Fermer',
+    showResults: 'Voir {n} articles',
+    language: 'Langue',
+    refresh: 'Actualiser',
+    sortLabel: 'Trier',
+    viewLabel: 'Affichage',
+    viewCards: 'Cartes',
+    viewList: 'Liste',
+    sort_new: 'Récents',
+    sort_priceAsc: 'Prix croissant',
+    sort_priceDesc: 'Prix décroissant',
+    sort_rank: 'Meilleur état d’abord',
+    sort_name: 'Nom',
+    priceTitle: 'Prix',
+    prices: ['Tous les prix', 'Jusqu’à ¥10,000', '¥10,000–¥30,000', '¥30,000–¥50,000', '¥50,000–¥100,000', '¥100,000–¥300,000', '¥300,000–¥1,000,000', 'Plus de ¥1,000,000'],
+    rankTitle: 'État',
+    rankNone: 'Non évalué',
+    makerTitle: 'Marque',
+    localName: 'Nom au Japon',
+    makerOther: 'Autres',
+    categoryTitle: 'Type',
+    categoryAll: 'Tout',
+    categories: { cdigi: 'Compact numérique', cfilm: 'Compact argentique', dslr: 'Reflex numérique et hybride', fslr: 'Reflex argentique', rf: 'Télémétrique', mf: 'Moyen format', lens: 'Objectifs', other: 'Accessoires et divers' },
+    showAll: 'Tout afficher ({n})',
+    showLess: 'Afficher moins',
+    count: '{n} articles',
+    allInStore: 'Tous les articles sont en stock dans ce magasin',
+    taxIncl: 'TTC',
+    taxFree: 'Prix en détaxe',
+    priceAsk: 'Veuillez demander le prix à notre personnel',
+    serial: 'N°',
+    accessories: 'Accessoires',
+    noResultsQuery: 'Aucun article ne correspond à « {q} »',
+    noResults: 'Aucun article ne correspond à ces filtres',
+    noResultsHint: 'Essayez avec moins de mots ou réinitialisez les filtres.',
+    loading: 'Chargement du stock',
+    dataTime: 'Données du {t}',
+    staleNote: 'Hors ligne : données du {t}',
+    unavailable: 'Les informations sur le stock ne sont pas disponibles pour le moment. Veuillez vous adresser à notre personnel.',
+    refreshed: 'Données mises à jour',
+    upToDate: 'Déjà à jour',
+    refreshFailed: 'Échec de l’actualisation. Veuillez réessayer plus tard.',
+    idleWarning: 'Retour à l’écran d’accueil dans {s} secondes. Touchez l’écran pour continuer.',
+  },
 };
 
 // コンディションの説明（店の言葉を元に訳したもの）
@@ -323,5 +377,14 @@ export const RANK_TEXT = {
     B1: '有使用痕跡，但運作正常',
     B2: '使用痕跡明顯，但運作正常',
     C: '部分動作或功能有問題',
+  },
+  fr: {
+    N: 'Neuf / jamais utilisé',
+    S: 'Comme neuf, aucune trace d’usage',
+    A1: 'Très bon état, traces d’usage minimes',
+    A2: 'État courant pour un article d’occasion de ce modèle',
+    B1: 'Traces d’usage, fonctionne sans problème',
+    B2: 'Traces d’usage visibles, fonctionne sans problème',
+    C: 'Certaines fonctions ne marchent pas correctement',
   },
 };

@@ -1,7 +1,7 @@
 // 絞り込み欄（価格帯・コンディション・メーカー）。iPadOS の設定画面のような、チェックの付く行で並べる。
-import { t, rankText } from './i18n.js?v=fb70f6c35743';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=fb70f6c35743';
-import { icon } from './icons.js?v=fb70f6c35743';
+import { t, rankText } from './i18n.js?v=249359a279e2';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=249359a279e2';
+import { icon } from './icons.js?v=249359a279e2';
 
 const MAKER_PREVIEW = 12;
 

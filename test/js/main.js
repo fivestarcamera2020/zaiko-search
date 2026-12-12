@@ -1,14 +1,14 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=fb70f6c35743';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=fb70f6c35743';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=fb70f6c35743';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=fb70f6c35743';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=fb70f6c35743';
-import { LANGS, WELCOME } from './strings.js?v=fb70f6c35743';
-import { appendCards } from './render.js?v=fb70f6c35743';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=fb70f6c35743';
-import { createIdleTimer } from './kiosk.js?v=fb70f6c35743';
-import { hydrateIcons } from './icons.js?v=fb70f6c35743';
+import { CONFIG } from './config.js?v=249359a279e2';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=249359a279e2';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=249359a279e2';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=249359a279e2';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=249359a279e2';
+import { LANGS, WELCOME } from './strings.js?v=249359a279e2';
+import { appendCards } from './render.js?v=249359a279e2';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=249359a279e2';
+import { createIdleTimer } from './kiosk.js?v=249359a279e2';
+import { hydrateIcons } from './icons.js?v=249359a279e2';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -115,6 +115,28 @@ function checkForUpdate({ manual = false } = {}) {
     }
   })();
   return checking;
+}
+
+// ---------- 拡大させない（ホーム画面から開いたときと店頭モード） ----------
+// ホーム画面のアプリは、拡大されたままになると戻し方が分かりにくい。そこで、ホーム画面から開いたときと
+// 店頭モードでは指で広げる拡大も止め、拡大されてしまったら等倍に戻す。
+// ブラウザで開いたとき（お客様のスマホなど）は、文字を大きくして読めるよう拡大できるままにする。
+const VIEWPORT_FREE = 'width=device-width, initial-scale=1, viewport-fit=cover';
+const VIEWPORT_FIXED = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+
+function lockZoom() {
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const meta = document.querySelector('meta[name="viewport"]');
+  if ((!standalone && !KIOSK) || !meta) return;
+  meta.setAttribute('content', VIEWPORT_FIXED);
+  const resetIfZoomed = () => {
+    if ((window.visualViewport?.scale ?? 1) <= 1.01) return;
+    // 設定を一度ゆるめてから戻すと、iPad は等倍に戻る
+    meta.setAttribute('content', VIEWPORT_FREE);
+    requestAnimationFrame(() => meta.setAttribute('content', VIEWPORT_FIXED));
+  };
+  window.visualViewport?.addEventListener('resize', resetIfZoomed);
+  window.addEventListener('pageshow', resetIfZoomed);
 }
 
 // ---------- 画面のプログラムが新しくなったら読み直す ----------
@@ -427,6 +449,7 @@ function buildLangMenu() {
 }
 
 function start() {
+  lockZoom();
   addManifest();
   hydrateIcons();
   buildWelcome();

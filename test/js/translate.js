@@ -4,10 +4,10 @@
 // 辞書にない言葉は日本語のまま残す（間違った訳を出すより安全）。
 
 /** 辞書の列の順（日本語の次から） */
-export const TERM_LANGS = ['en', 'zh-Hans', 'zh-Hant', 'ko'];
+export const TERM_LANGS = ['en', 'zh-Hans', 'zh-Hant', 'ko', 'fr'];
 
 // 言葉の間をスペースで区切る言語
-const SPACED = new Set(['en', 'ko']);
+const SPACED = new Set(['en', 'ko', 'fr']);
 
 // 日本語の文字のまとまり（ひらがな・カタカナ・中黒・長音・漢字・々）
 const JA_RUN_RE = /[々぀-ヿ㐀-鿿]+/g;
@@ -16,8 +16,12 @@ const JA_RUN_RE = /[々぀-ヿ㐀-鿿]+/g;
 const WORD = '';
 const STICK = ''; // 前の言葉にくっつける
 
-// 前の言葉にくっつける言い方（「F4用」→ F4-compatible ／ F4용 ／ F4用）
-const ATTACHED = { 用: { en: '-compatible', 'zh-Hans': '用', 'zh-Hant': '用', ko: '용' } };
+// 前の言葉のあとに置く言い方（「F4用」→ F4-compatible ／ F4용 ／ F4用 ／ F4 compatible）。
+// 先頭が空白のものは、くっつけずに1語として置く（フランス語の「pour F4」は、どこまでが機種名か決められないため使わない）
+const ATTACHED = { 用: { en: '-compatible', 'zh-Hans': '用', 'zh-Hant': '用', ko: '용', fr: ' compatible' } };
+
+// フランス語の序数（génération は女性名詞で 1re、anniversaire は男性名詞で 1er）
+const frOrdinal = (n, first) => (+n === 1 ? `1${first}` : `${+n}e`);
 
 function ordinal(n) {
   const v = n % 100;
@@ -27,16 +31,16 @@ function ordinal(n) {
 
 // 数字のつく言い方。上から順に当てる
 const PATTERNS = [
-  [/第\s*(\d+)\s*世代/g, { en: (n) => `${ordinal(+n)} Gen`, 'zh-Hans': (n) => `第${n}代`, 'zh-Hant': (n) => `第${n}代`, ko: (n) => `${n}세대` }],
-  [/(\d{4})\s*年製/g, { en: (n) => `Made in ${n}`, 'zh-Hans': (n) => `${n}年制造`, 'zh-Hant': (n) => `${n}年製造`, ko: (n) => `${n}년 제조` }],
-  [/シリアル\s*(\d+)\s*万番台/g, { en: (n) => `Serial ${n}xxxx`, 'zh-Hans': (n) => `序列号 ${n}xxxx`, 'zh-Hant': (n) => `序號 ${n}xxxx`, ko: (n) => `시리얼 ${n}xxxx번대` }],
-  [/(\d+)\s*万番台/g, { en: (n) => `${n}xxxx`, 'zh-Hans': (n) => `${n}xxxx`, 'zh-Hant': (n) => `${n}xxxx`, ko: (n) => `${n}xxxx번대` }],
-  [/(\d+)\s*周年(?:記念)?モデル/g, { en: (n) => `${ordinal(+n)} Anniversary Model`, 'zh-Hans': (n) => `${n}周年纪念款`, 'zh-Hant': (n) => `${n}週年紀念款`, ko: (n) => `${n}주년 기념 모델` }],
-  [/(\d{4})\s*年記念モデル/g, { en: (n) => `${n} Commemorative Model`, 'zh-Hans': (n) => `${n}年纪念款`, 'zh-Hant': (n) => `${n}年紀念款`, ko: (n) => `${n}년 기념 모델` }],
-  [/(\d+)\s*枚玉/g, { en: (n) => `${n}-element`, 'zh-Hans': (n) => `${n}片式`, 'zh-Hant': (n) => `${n}片式`, ko: (n) => `${n}매 구성` }],
+  [/第\s*(\d+)\s*世代/g, { en: (n) => `${ordinal(+n)} Gen`, 'zh-Hans': (n) => `第${n}代`, 'zh-Hant': (n) => `第${n}代`, ko: (n) => `${n}세대`, fr: (n) => `${frOrdinal(n, 're')} génération` }],
+  [/(\d{4})\s*年製/g, { en: (n) => `Made in ${n}`, 'zh-Hans': (n) => `${n}年制造`, 'zh-Hant': (n) => `${n}年製造`, ko: (n) => `${n}년 제조`, fr: (n) => `Fabriqué en ${n}` }],
+  [/シリアル\s*(\d+)\s*万番台/g, { en: (n) => `Serial ${n}xxxx`, 'zh-Hans': (n) => `序列号 ${n}xxxx`, 'zh-Hant': (n) => `序號 ${n}xxxx`, ko: (n) => `시리얼 ${n}xxxx번대`, fr: (n) => `N° de série ${n}xxxx` }],
+  [/(\d+)\s*万番台/g, { en: (n) => `${n}xxxx`, 'zh-Hans': (n) => `${n}xxxx`, 'zh-Hant': (n) => `${n}xxxx`, ko: (n) => `${n}xxxx번대`, fr: (n) => `${n}xxxx` }],
+  [/(\d+)\s*周年(?:記念)?モデル/g, { en: (n) => `${ordinal(+n)} Anniversary Model`, 'zh-Hans': (n) => `${n}周年纪念款`, 'zh-Hant': (n) => `${n}週年紀念款`, ko: (n) => `${n}주년 기념 모델`, fr: (n) => `Modèle ${frOrdinal(n, 'er')} anniversaire` }],
+  [/(\d{4})\s*年記念モデル/g, { en: (n) => `${n} Commemorative Model`, 'zh-Hans': (n) => `${n}年纪念款`, 'zh-Hant': (n) => `${n}年紀念款`, ko: (n) => `${n}년 기념 모델`, fr: (n) => `Modèle commémoratif ${n}` }],
+  [/(\d+)\s*枚玉/g, { en: (n) => `${n}-element`, 'zh-Hans': (n) => `${n}片式`, 'zh-Hant': (n) => `${n}片式`, ko: (n) => `${n}매 구성`, fr: (n) => `${n} éléments` }],
 ];
 
-/** 翻訳の辞書 [[日本語, English, 简体中文, 繁體中文, 한국어], …] → 言語ごとの表 */
+/** 翻訳の辞書 [[日本語, English, 简体中文, 繁體中文, 한국어, Français], …] → 言語ごとの表 */
 export function buildTermTable(rows) {
   const maps = Object.fromEntries(TERM_LANGS.map((lang) => [lang, new Map()]));
   let maxLen = 1;
@@ -81,7 +85,10 @@ function translateRun(run, lang, words, maxLen) {
       i += 1;
       continue;
     }
-    out += ATTACHED[hit] ? `${STICK}${ATTACHED[hit][lang]}${WORD}` : `${WORD}${words.get(hit)}${WORD}`;
+    const attached = ATTACHED[hit]?.[lang];
+    if (attached === undefined) out += words.has(hit) ? `${WORD}${words.get(hit)}${WORD}` : hit;
+    else if (attached.startsWith(' ')) out += `${WORD}${attached.trim()}${WORD}`;
+    else out += `${STICK}${attached}${WORD}`;
     i += hit.length;
   }
   return out;

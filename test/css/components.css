@@ -248,6 +248,11 @@ button:disabled { cursor: default; opacity: 0.5; }
   .welcome-greet { font-size: 38px; }
   .welcome-lang { font-size: var(--fs-name); }
 }
+/* 横向きの iPad（とくに Safari のバーがあるとき）でも、6言語がスクロールせずに収まるようにする */
+@media (min-width: 700px) and (max-height: 900px) {
+  .welcome-btn { min-height: clamp(72px, calc((100dvh - 280px) / 6), 104px); padding-block: var(--s2); }
+  .welcome-greet { font-size: 32px; }
+}
 
 /* ---- 言語メニュー・予告・お知らせ ---- */
 .lang-menu {
