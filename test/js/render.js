@@ -1,5 +1,5 @@
 // 商品カードを描く。在庫表の文字は必ず textContent で入れる（HTML として扱わない）。
-import { t, rankText, formatYen } from './i18n.js';
+import { t, rankText, formatYen, getLang } from './i18n.js';
 import { OTHER_MAKER } from './search.js';
 
 function el(tag, className, text) {
@@ -34,7 +34,7 @@ export function createCard(item, foreign = null) {
     big.lang = 'en';
     body.append(head, big, el('p', 'card-local', `${t('localName')}: ${item.name}`));
   } else {
-    body.append(head, el('h3', 'card-name', item.name));
+    body.append(head, el('h3', 'card-name', item.names?.[getLang()] ?? item.name));
   }
   if (item.rank) body.append(el('p', 'card-rank', rankText(item.rank)));
   if (item.description) body.append(el('p', 'card-extra', item.description));

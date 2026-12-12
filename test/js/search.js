@@ -1,5 +1,6 @@
 // 検索・絞り込み・並べ替え。すべて端末の中で行う（サーバーに検索語は送らない）。
 import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js';
 
 export const OTHER_MAKER = 'その他';
 
@@ -38,6 +39,7 @@ export function prepareItems(payload) {
     category: at('category'), description: at('description'), accessories: at('accessories'), image: at('image'),
   };
   const text = (row, i) => (i >= 0 && typeof row[i] === 'string' ? row[i] : '');
+  const terms = buildTermTable(payload.terms);
   return payload.items.map((row, order) => {
     const price = idx.price >= 0 && Number.isInteger(row[idx.price]) ? row[idx.price] : null;
     const item = {
@@ -54,7 +56,13 @@ export function prepareItems(payload) {
       accessories: text(row, idx.accessories),
       image: text(row, idx.image),
     };
-    item.index = [item.maker, item.name, item.serial].map(normalize).join('\u0001');
+    // 日本語以外で表示する名前（訳せる言葉がなければ作らない）。訳した名前でも探せるようにする
+    item.names = {};
+    for (const lang of TERM_LANGS) {
+      const translated = translateName(item.name, lang, terms);
+      if (translated !== item.name) item.names[lang] = translated;
+    }
+    item.index = [item.maker, item.name, item.serial, ...new Set(Object.values(item.names))].map(normalize).join('\u0001');
     return item;
   });
 }

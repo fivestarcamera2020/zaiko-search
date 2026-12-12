@@ -11,6 +11,7 @@ export function setLang(lang) {
   current = LANGS.includes(lang) ? lang : 'ja';
   document.documentElement.lang = current;
   applyTranslations(document);
+  document.title = t('appTitle');
 }
 
 /** 言葉を取り出す。{n} などは vars で置き換える */
