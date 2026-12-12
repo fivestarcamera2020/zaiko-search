@@ -145,6 +145,14 @@ button:disabled { cursor: default; opacity: 0.5; }
 .card-serial { margin: var(--s1) 0 0; font-size: var(--fs-tiny); color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* リスト表示：1商品1行（左に名前、右に価格） */
+/* カード表示：どのカードも同じ大きさにし、価格と番号は下にそろえる */
+.results.is-cards .card { display: flex; flex-direction: column; }
+.results.is-cards .card-body { flex: 1 1 auto; }
+.results.is-cards .card-maker { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.results.is-cards .card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.results.is-cards .card-rank { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.results.is-cards .card-price { margin-top: auto; padding-top: var(--s2); }
+
 .results.is-list .card { border-radius: 0; }
 .results.is-list .card:first-child { border-radius: var(--r-card) var(--r-card) 0 0; }
 .results.is-list .card:last-child { border-radius: 0 0 var(--r-card) var(--r-card); }

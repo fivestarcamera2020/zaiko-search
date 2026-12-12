@@ -83,7 +83,7 @@ body {
 .toolbar-right .select { flex: 0 1 auto; min-width: 0; }
 
 .results { padding: 0 max(var(--s5), env(safe-area-inset-right)) var(--s6) max(var(--s5), env(safe-area-inset-left)); }
-.results.is-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); align-items: start; }
+.results.is-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-auto-rows: 1fr; gap: var(--s3); align-items: stretch; }
 .results.is-list { display: flex; flex-direction: column; gap: 1px; }
 .sentinel { height: 1px; }
 
