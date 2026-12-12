@@ -1,15 +1,15 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=04bc092e8aa4';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=04bc092e8aa4';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=04bc092e8aa4';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=04bc092e8aa4';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=04bc092e8aa4';
-import { LANGS, WELCOME } from './strings.js?v=04bc092e8aa4';
-import { appendCards } from './render.js?v=04bc092e8aa4';
-import { findSimilar } from './similar.js?v=04bc092e8aa4';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=04bc092e8aa4';
-import { createIdleTimer } from './kiosk.js?v=04bc092e8aa4';
-import { hydrateIcons } from './icons.js?v=04bc092e8aa4';
+import { CONFIG } from './config.js?v=72201275c657';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=72201275c657';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=72201275c657';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=72201275c657';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=72201275c657';
+import { LANGS, WELCOME } from './strings.js?v=72201275c657';
+import { appendCards } from './render.js?v=72201275c657';
+import { findSimilar } from './similar.js?v=72201275c657';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=72201275c657';
+import { createIdleTimer } from './kiosk.js?v=72201275c657';
+import { hydrateIcons } from './icons.js?v=72201275c657';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -449,7 +449,7 @@ function wire() {
   // 探す画面：検索ボタン（キーボードの「検索」も）で結果へ、一覧ボタンで全部の一覧へ、言語ボタンでようこそ画面へ
   els.homeForm.addEventListener('submit', (e) => { e.preventDefault(); showResults(els.homeQ.value.trim()); });
   $('[data-action="browse"]').addEventListener('click', () => showResults(''));
-  $('[data-action="to-welcome"]').addEventListener('click', backToWelcome);
+  $$('[data-action="to-welcome"]').forEach((b) => b.addEventListener('click', backToWelcome));
   els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); els.q.focus(); });
 
   els.sort.addEventListener('change', () => { state.sort = SORTS.includes(els.sort.value) ? els.sort.value : 'new'; update(); });
@@ -526,6 +526,9 @@ function start() {
   else els.loading.hidden = false;
 
   if (KIOSK) {
+    // 一覧の上に「最初の画面へ」を出す（並びを変えるので、html に印を付ける）
+    document.documentElement.classList.add('is-kiosk');
+    $('.topbar-home').hidden = false;
     els.welcome.hidden = false;
   } else {
     els.app.hidden = false;

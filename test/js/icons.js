@@ -9,6 +9,7 @@ const PATHS = {
   cards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   list: 'M4 6h16M4 12h16M4 18h16',
   chevron: 'M9 6l6 6-6 6',
+  home: 'M4 11l8-7 8 7M6.5 9.5V20h4v-5.5h3V20h4V9.5',
 };
 
 const NS = 'http://www.w3.org/2000/svg';

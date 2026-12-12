@@ -69,6 +69,23 @@ body {
 .topbar-reset { grid-area: reset; }
 .topbar-lang { grid-area: lang; }
 .topbar-refresh { grid-area: refresh; }
+.topbar-home { grid-area: home; gap: var(--s2); }
+.topbar-home .icon { width: 20px; height: 20px; }
+/* 店頭：縦向き・スマホは1段目の右、横向きは言語ボタンの左に「最初の画面へ」 */
+.is-kiosk .topbar {
+  grid-template-columns: 1fr auto auto auto;
+  grid-template-areas:
+    "title home lang refresh"
+    "search search search reset";
+}
+@media (max-width: 600px) {
+  /* スマホでは文字を隠して家の印だけにする（読み上げ用の名前は残る）。
+     ボタンが1つ増えて幅が足りないので、リセットは言語と更新の2列ぶんを使う */
+  .topbar-home { width: var(--tap); padding: 0; }
+  .topbar-home-label { display: none; }
+  .is-kiosk .topbar { grid-template-areas: "title home lang refresh" "search search reset reset"; }
+  .is-kiosk .topbar-lang, .is-kiosk .topbar-refresh { justify-self: end; }
+}
 
 /* 種類のボタン：はみ出した分は横に動かして見る */
 .category-bar {
@@ -118,6 +135,10 @@ body {
     grid-template-columns: 1fr auto auto;
     grid-template-areas: "search reset lang";
     padding-left: var(--s5);
+  }
+  .is-kiosk .topbar {
+    grid-template-columns: 1fr auto auto auto;
+    grid-template-areas: "search reset home lang";
   }
   .app .topbar-title, .app .topbar-refresh, .app .toolbar-filter, .app .page-foot { display: none; }
   .category-bar, .toolbar, .results, .similar-title { padding-left: var(--s5); }
