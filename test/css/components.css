@@ -134,6 +134,8 @@ button:disabled { cursor: default; opacity: 0.5; }
   font-size: var(--fs-small); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums;
 }
 .card-name { margin: 2px 0 0; font-size: var(--fs-name); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.card-name-foreign { font-size: calc(var(--fs-name) + 2px); }
+.card-local { margin: 0; font-size: var(--fs-small); color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
 .card-rank, .card-extra { margin: 0; font-size: var(--fs-small); color: var(--text-2); line-height: 1.45; }
 .card-price { margin-top: var(--s2); }
 .price { margin: 0; display: flex; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; }
@@ -150,6 +152,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .results.is-cards .card-body { flex: 1 1 auto; }
 .results.is-cards .card-maker { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .results.is-cards .card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.results.is-cards .card-local { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .results.is-cards .card-rank { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .results.is-cards .card-price { margin-top: auto; padding-top: var(--s2); }
 
@@ -167,6 +170,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .results.is-list .price { justify-content: flex-end; }
 .results.is-list .price-num { font-size: calc(var(--fs-price) - 4px); }
 .results.is-list .card-name { margin: 0; font-size: var(--fs-body); }
+.results.is-list .card-name-foreign { font-size: var(--fs-name); }
 
 /* ---- 絞り込み ---- */
 .filter-root { padding: 0 var(--s4) var(--s4); }

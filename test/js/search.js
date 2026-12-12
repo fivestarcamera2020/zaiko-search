@@ -1,5 +1,5 @@
 // 検索・絞り込み・並べ替え。すべて端末の中で行う（サーバーに検索語は送らない）。
-import { normalize, expandQuery } from './normalize.js';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js';
 
 export const OTHER_MAKER = 'その他';
 
@@ -133,4 +133,37 @@ function nullLast(a, b, cmp) {
   if (a == null) return 1;
   if (b == null) return -1;
   return cmp(a, b);
+}
+
+/** 商品がどの機種の行に当たるか（いちばん長く当たった名前の行）。当たらなければ null。結果は商品に覚えておく */
+function modelOf(item, models) {
+  if (item.modelRow !== undefined) return item.modelRow;
+  item.nameSpans = wordSpans(item.name);
+  let best = null;
+  let bestLength = 0;
+  for (const model of models) {
+    for (const key of model.matchKeys) {
+      if (key.length > bestLength && hasModelAt(item.nameSpans, key)) {
+        best = model;
+        bestLength = key.length;
+      }
+    }
+  }
+  item.modelRow = best;
+  return best;
+}
+
+/**
+ * 海外名で探したときに、カードに大きく出す海外名（なければ null）。
+ * 「IXUS 185」でも「IXUS」だけでも、IXY 200 の商品には ['IXUS 185'] を返す。
+ * 日本の名前やメーカー名（佳能・キヤノンなど）で探したときは出さない。
+ */
+export function foreignNames(item, groups, models) {
+  // 打った言葉のうち、商品の名前にそのままは入っていないもの（＝別名で当たったもの）
+  const typed = groups.map((g) => g[0]).filter((k) => k.length >= 2 && /[a-z]/.test(k) && !item.index.includes(k));
+  if (!typed.length || !models?.length) return null;
+  const model = modelOf(item, models);
+  if (!model) return null;
+  const hits = model.names.filter((n) => !hasWordAt(item.nameSpans, n.key, true) && typed.some((k) => hasWordAt(n.spans, k, false)));
+  return hits.length ? hits.map((n) => n.display) : null;
 }

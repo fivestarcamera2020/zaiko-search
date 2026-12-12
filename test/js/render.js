@@ -9,7 +9,8 @@ function el(tag, className, text) {
   return node;
 }
 
-export function createCard(item) {
+/** foreign：海外名で探したときに大きく出す海外名（なければ null。そのときは商品名を大きく出す） */
+export function createCard(item, foreign = null) {
   const card = el('article', 'card');
 
   if (item.image) {
@@ -28,7 +29,13 @@ export function createCard(item) {
   if (item.category) maker.append(el('span', 'card-type', ` · ${t('categories')[item.category] ?? ''}`));
   head.append(maker);
   if (item.rank) head.append(el('span', 'rank-badge', item.rank));
-  body.append(head, el('h3', 'card-name', item.name));
+  if (foreign?.length) {
+    const big = el('h3', 'card-name card-name-foreign', foreign.join(' / '));
+    big.lang = 'en';
+    body.append(head, big, el('p', 'card-local', `${t('localName')}: ${item.name}`));
+  } else {
+    body.append(head, el('h3', 'card-name', item.name));
+  }
   if (item.rank) body.append(el('p', 'card-rank', rankText(item.rank)));
   if (item.description) body.append(el('p', 'card-extra', item.description));
   if (item.accessories) body.append(el('p', 'card-extra', `${t('accessories')}: ${item.accessories}`));
@@ -49,8 +56,8 @@ export function createCard(item) {
 }
 
 /** results[from, to) を container の末尾に足す */
-export function appendCards(container, results, from, to) {
+export function appendCards(container, results, from, to, foreignFor = () => null) {
   const frag = document.createDocumentFragment();
-  for (let i = from; i < to; i++) frag.append(createCard(results[i]));
+  for (let i = from; i < to; i++) frag.append(createCard(results[i], foreignFor(results[i])));
   container.append(frag);
 }

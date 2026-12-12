@@ -101,6 +101,86 @@ export function expandQuery(query, table) {
   return groups;
 }
 
+// 名前を語に分ける区切り（スペースと、語をつなぐ記号）
+const WORD_SPLIT_RE = /[\s+＋\/／()（）\[\]［］【】「」『』、,，]+/;
+
+const BRACKETED_RE = /[(\[【「『][^)\]】」』]*[)\]】」』]/g;
+
+// 英数字と日本語の境目も語の切れ目にする（「25 ISブラック」→ 25 / IS / ブラック）
+const SCRIPT_BOUNDARY_RE = /(?<=[A-Za-z0-9])(?=[^\x00-\x7f])|(?<=[^\x00-\x7f])(?=[A-Za-z0-9])/g;
+
+/**
+ * 名前 → そろえた文字のならびと、語の始まり・終わりの位置、語の終わりのすぐ後ろの語
+ * （「Canon IXY 200 シルバー」→ canonixy200シルバー）
+ */
+export function wordSpans(text) {
+  let concat = '';
+  const starts = new Set();
+  const ends = new Set();
+  const nextWord = new Map();
+  const words = String(text ?? '')
+    .normalize('NFKC')
+    .replace(BRACKETED_RE, ' ') // かっこの中（「(8913302944)」などの番号）は機種名の続きとみなさない
+    .replace(SCRIPT_BOUNDARY_RE, ' ')
+    .split(WORD_SPLIT_RE);
+  let lastEnd = -1;
+  for (const word of words) {
+    const key = normalize(word);
+    if (!key) continue;
+    if (lastEnd >= 0) nextWord.set(lastEnd, key);
+    starts.add(concat.length);
+    concat += key;
+    ends.add(concat.length);
+    lastEnd = concat.length;
+  }
+  return { concat, starts, ends, nextWord };
+}
+
+// 機種名の続きに見える語（「IXY DIGITAL」+「10」、「Kiss Digital」+「N」、「5D」+「Mark」）
+function continuesModel(word) {
+  return word != null && (/^\d/.test(word) || /^[a-z0-9]{1,2}$/.test(word) || /^(mark|mk|iii)$/.test(word));
+}
+
+/** 商品名の中に、機種名 key が1つの機種としてそのまま入っているか（後ろに型番の続きがあれば別の機種とみなす） */
+export function hasModelAt(spans, key) {
+  if (!key) return false;
+  for (let i = spans.concat.indexOf(key); i !== -1; i = spans.concat.indexOf(key, i + 1)) {
+    const end = i + key.length;
+    if (spans.starts.has(i) && spans.ends.has(end) && !continuesModel(spans.nextWord.get(end))) return true;
+  }
+  return false;
+}
+
+/** key が語の始まりから現れるか。wholeWord なら語の終わりで終わることも見る（ixy200 は IXY 2000 に当てない） */
+export function hasWordAt(spans, key, wholeWord) {
+  if (!key) return false;
+  for (let i = spans.concat.indexOf(key); i !== -1; i = spans.concat.indexOf(key, i + 1)) {
+    if (spans.starts.has(i) && (!wholeWord || spans.ends.has(i + key.length))) return true;
+  }
+  return false;
+}
+
+/**
+ * 別名辞書の「機種」の行 → カードに海外名を出すための表。
+ * 型番（数字）のある行だけを使う（「IXY ⇔ IXUS」のようなシリーズ名だけの行は、検索を広げるためだけに使う）。
+ */
+export function buildModelIndex(aliasRows) {
+  const models = [];
+  for (const row of aliasRows ?? []) {
+    if (!Array.isArray(row) || row[0] !== '機種') continue;
+    const displays = [row[1], ...(Array.isArray(row[2]) ? row[2] : [])].map((s) => String(s ?? '').trim()).filter(Boolean);
+    if (!displays.some((d) => /\d/.test(d))) continue;
+    const names = displays.map((display) => ({ display, key: normalize(display), spans: wordSpans(display) })).filter((n) => n.key);
+    const matchKeys = names.map((n) => n.key);
+    for (const n of names) {
+      const words = n.display.normalize('NFKC').split(/\s+/);
+      if (words.length >= 3) matchKeys.push(normalize(words.slice(1).join(' ')));
+    }
+    models.push({ names, matchKeys: unique(matchKeys) });
+  }
+  return models;
+}
+
 function unique(list) {
   return [...new Set(list)];
 }

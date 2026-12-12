@@ -1,8 +1,8 @@
 // 起動と画面の切り替え。
 import { CONFIG } from './config.js';
 import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js';
-import { buildAliasTable } from './normalize.js';
-import { prepareItems, runSearch, SORTS } from './search.js';
+import { buildAliasTable, buildModelIndex } from './normalize.js';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js';
 import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js';
 import { LANGS, WELCOME } from './strings.js';
 import { appendCards } from './render.js';
@@ -63,6 +63,7 @@ function setData(payload) {
     payload,
     items: prepareItems(payload),
     aliasTable: buildAliasTable(payload.aliases),
+    models: buildModelIndex(payload.aliases),
     ranks: Array.isArray(payload.ranks) ? payload.ranks : DEFAULT_RANKS,
     hasCategory: payload.fields.includes('category'),
     settings: { ...DEFAULT_SETTINGS, ...(payload.settings ?? {}) },
@@ -143,7 +144,7 @@ function update({ keepScroll = false } = {}) {
 function renderMore() {
   const next = Math.min(rendered + CONFIG.pageSize, current.results.length);
   if (next > rendered) {
-    appendCards(els.results, current.results, rendered, next);
+    appendCards(els.results, current.results, rendered, next, (it) => foreignNames(it, current.groups, data.models));
     rendered = next;
   }
 }
