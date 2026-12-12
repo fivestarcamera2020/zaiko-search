@@ -7,7 +7,7 @@ export const CONFIG = Object.freeze({
   storageKey: 'zaiko-search:test:v1',
   prefsKey: 'zaiko-search:test:prefs',
   // 画面のプログラムの版（tools/build-site.mjs が公開のたびに書き換える）。'dev' のときは版を確かめない
-  appVersion: '72201275c657',
+  appVersion: 'd2bc8ab96a7c',
   pageSize: 40,
   recheckMinutes: 60,
   requestTimeoutMs: 20000,

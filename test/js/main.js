@@ -1,19 +1,19 @@
 // 起動と画面の切り替え。
-import { CONFIG } from './config.js?v=72201275c657';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=72201275c657';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=72201275c657';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=72201275c657';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=72201275c657';
-import { LANGS, WELCOME } from './strings.js?v=72201275c657';
-import { appendCards } from './render.js?v=72201275c657';
-import { findSimilar } from './similar.js?v=72201275c657';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=72201275c657';
-import { createIdleTimer } from './kiosk.js?v=72201275c657';
-import { hydrateIcons } from './icons.js?v=72201275c657';
+import { CONFIG } from './config.js?v=d2bc8ab96a7c';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached } from './api.js?v=d2bc8ab96a7c';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=d2bc8ab96a7c';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=d2bc8ab96a7c';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=d2bc8ab96a7c';
+import { LANGS, WELCOME } from './strings.js?v=d2bc8ab96a7c';
+import { appendCards } from './render.js?v=d2bc8ab96a7c';
+import { findSimilar } from './similar.js?v=d2bc8ab96a7c';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=d2bc8ab96a7c';
+import { createIdleTimer } from './kiosk.js?v=d2bc8ab96a7c';
+import { hydrateIcons } from './icons.js?v=d2bc8ab96a7c';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
-const DEFAULT_SETTINGS = { idleSeconds: 300, warnSeconds: 10, shopName: '' };
+const DEFAULT_SETTINGS = { idleSeconds: 1800, warnSeconds: 10, shopName: '' }; // 30分（12/12 変更）
 const DEFAULT_RANKS = ['N', 'S', 'A1', 'A2', 'B1', 'B2', 'C'];
 
 const $ = (sel) => document.querySelector(sel);
