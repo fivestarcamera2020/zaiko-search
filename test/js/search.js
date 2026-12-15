@@ -1,5 +1,5 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=89496bb34bc6';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=89496bb34bc6';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=ed2cb4faeb74';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=ed2cb4faeb74';
 
 export const OTHER_MAKER = 'その他';
 
@@ -81,6 +81,17 @@ function matchesQuery(item, groups) {
   return groups.every((alts) => alts.some((a) => item.index.includes(a)));
 }
 
+export function pickMaker(makers, name, multi) {
+  if (name == null) { makers.clear(); return; }
+  if (multi) {
+    if (!makers.delete(name)) makers.add(name);
+    return;
+  }
+  const wasOnlyOne = makers.size === 1 && makers.has(name);
+  makers.clear();
+  if (!wasOnlyOne) makers.add(name);
+}
+
 export function runSearch(items, state, aliasTable, ranks = RANK_ORDER) {
   const groups = expandQuery(state.query, aliasTable);
   const hit = groups.length ? items.filter((it) => matchesQuery(it, groups)) : items;
@@ -92,8 +103,11 @@ export function runSearch(items, state, aliasTable, ranks = RANK_ORDER) {
   const add = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
 
   const facets = { makers: new Map(), ranks: new Map(), prices: new Map(), categories: new Map() };
+  const base = { makers: new Map(), ranks: new Map() };
   const results = [];
   for (const it of hit) {
+    add(base.makers, it.maker);
+    add(base.ranks, it.rank);
     const p = okPrice(it);
     const r = okRank(it);
     const m = okMaker(it);
@@ -106,7 +120,7 @@ export function runSearch(items, state, aliasTable, ranks = RANK_ORDER) {
     if (p && r && m) add(facets.categories, it.category);
     if (p && r && m && c) results.push(it);
   }
-  return { results: sortItems(results, state.sort, ranks), facets, groups };
+  return { results: sortItems(results, state.sort, ranks), facets, base, groups };
 }
 
 const collator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });

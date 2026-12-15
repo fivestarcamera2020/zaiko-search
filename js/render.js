@@ -1,5 +1,6 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=2b5f00307fb9';
-import { OTHER_MAKER } from './search.js?v=2b5f00307fb9';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=fb9da784a76a';
+import { OTHER_MAKER } from './search.js?v=fb9da784a76a';
+import { rankBadge } from './rankbadge.js?v=fb9da784a76a';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -34,7 +35,7 @@ export function createCard(item, foreign = null, { tappable = true } = {}) {
   const maker = el('span', 'card-maker', item.maker === OTHER_MAKER ? t('makerOther') : item.maker);
   if (item.category) maker.append(el('span', 'card-type', ` · ${t('categories')[item.category] ?? ''}`));
   head.append(maker);
-  if (item.rank) head.append(el('span', 'rank-badge', item.rank));
+  if (item.rank) head.append(rankBadge(item.rank));
   if (foreign?.length) {
     const big = el('h3', 'card-name card-name-foreign', foreign.join(' / '));
     big.lang = 'en';

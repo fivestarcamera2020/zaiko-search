@@ -1,6 +1,7 @@
-import { t, rankText } from './i18n.js?v=89496bb34bc6';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=89496bb34bc6';
-import { icon } from './icons.js?v=89496bb34bc6';
+import { t, rankText } from './i18n.js?v=ed2cb4faeb74';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=ed2cb4faeb74';
+import { icon } from './icons.js?v=ed2cb4faeb74';
+import { rankBadge } from './rankbadge.js?v=ed2cb4faeb74';
 
 const MAKER_PREVIEW = 12;
 
@@ -18,7 +19,7 @@ function row({ role, checked, label, count, badge, onClick }) {
   button.setAttribute('aria-checked', String(checked));
   if (count === 0 && !checked) button.classList.add('is-empty');
   const main = el('span', 'filter-row-main');
-  if (badge) main.append(el('span', 'rank-badge', badge));
+  if (badge) main.append(rankBadge(badge));
   main.append(el('span', 'filter-row-label', label));
   button.append(main, el('span', 'filter-row-count', String(count ?? 0)), icon('check', 'icon filter-check'));
   button.addEventListener('click', onClick);
@@ -38,10 +39,13 @@ function section(titleKey, role) {
 }
 
 export function renderFilters(root, ctx) {
-  const { state, facets } = ctx;
+  const { state, facets, base } = ctx;
   const frag = document.createDocumentFragment();
+  const hitCount = [...base.makers.values()].reduce((a, b) => a + b, 0);
+  const holdCountWidth = (list, max) => list.style.setProperty('--count-w', `${String(max).length}ch`);
 
   const price = section('priceTitle', 'radiogroup');
+  holdCountWidth(price.list, hitCount);
   const labels = t('prices');
   PRICE_BANDS.forEach(([id], i) => {
     price.list.append(row({
@@ -51,27 +55,46 @@ export function renderFilters(root, ctx) {
   });
 
   const rank = section('rankTitle', 'group');
+  holdCountWidth(rank.list, Math.max(0, ...base.ranks.values()));
   [...ctx.ranks, ''].forEach((r) => {
     const count = facets.ranks.get(r) ?? 0;
     const checked = state.ranks.has(r);
-    if (!count && !checked) return;
+    if (!base.ranks.has(r) && !checked) return;
     rank.list.append(row({
       role: 'checkbox', checked, badge: r || null, label: r ? rankText(r) : t('rankNone'), count,
       onClick: () => ctx.onRank(r),
     }));
   });
 
-  const maker = section('makerTitle', 'group');
-  const names = [...new Set([...facets.makers.keys(), ...state.makers])]
+  const multi = state.multiMaker;
+  const single = !multi && state.makers.size <= 1;
+  const maker = section('makerTitle', single ? 'radiogroup' : 'group');
+  const makerRole = single ? 'radio' : 'checkbox';
+  maker.list.classList.toggle('is-multi', multi);
+  holdCountWidth(maker.list, hitCount);
+  const multiButton = el('button', 'filter-multi', t('makerMulti'));
+  multiButton.type = 'button';
+  multiButton.setAttribute('aria-pressed', String(multi));
+  multiButton.addEventListener('click', ctx.onToggleMulti);
+  const makerHead = el('div', 'filter-head');
+  maker.wrap.prepend(makerHead);
+  makerHead.append(maker.wrap.querySelector('.filter-title'), multiButton);
+  const names = [...new Set([...base.makers.keys(), ...state.makers])]
     .sort((a, b) => {
       if (a === OTHER_MAKER) return 1;
       if (b === OTHER_MAKER) return -1;
-      return (facets.makers.get(b) ?? 0) - (facets.makers.get(a) ?? 0) || a.localeCompare(b);
+      return (base.makers.get(b) ?? 0) - (base.makers.get(a) ?? 0) || a.localeCompare(b);
     });
   const visible = ctx.showAllMakers ? names : names.filter((n, i) => i < MAKER_PREVIEW || state.makers.has(n));
+  if (names.length) {
+    maker.list.append(row({
+      role: makerRole, checked: state.makers.size === 0, label: t('categoryAll'),
+      count: [...facets.makers.values()].reduce((a, b) => a + b, 0), onClick: () => ctx.onMaker(null),
+    }));
+  }
   visible.forEach((name) => {
     maker.list.append(row({
-      role: 'checkbox', checked: state.makers.has(name), label: name === OTHER_MAKER ? t('makerOther') : name,
+      role: makerRole, checked: state.makers.has(name), label: name === OTHER_MAKER ? t('makerOther') : name,
       count: facets.makers.get(name) ?? 0, onClick: () => ctx.onMaker(name),
     }));
   });
@@ -98,7 +121,11 @@ export function renderCategoryBar(root, ctx) {
     button.dataset.category = id;
     button.setAttribute('aria-pressed', String(pressed));
     if (count === 0 && !pressed) button.classList.add('is-empty');
-    button.append(el('span', 'chip-label', label), el('span', 'chip-count', count.toLocaleString()));
+    const number = el('span', 'chip-count', count.toLocaleString());
+    const widest = (ctx.stock.get(id) ?? 0).toLocaleString();
+    const commas = widest.split(',').length - 1;
+    number.style.minWidth = `${widest.length - commas * 0.5}ch`; // 「,」は数字の半分の幅
+    button.append(el('span', 'chip-label', label), number);
     button.addEventListener('click', onClick);
     return button;
   };

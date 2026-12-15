@@ -48,6 +48,10 @@ button:disabled { cursor: default; opacity: 0.5; }
   background: var(--accent); color: var(--on-accent); font-size: var(--fs-tiny); font-weight: 700;
 }
 
+
+.toolbar-filter { position: relative; }
+.toolbar-filter .badge { position: absolute; top: -6px; right: -4px; }
+
 .is-busy .icon { opacity: 0.4; }
 
 
@@ -136,6 +140,13 @@ button:disabled { cursor: default; opacity: 0.5; }
   border: 1.5px solid var(--control-line); border-radius: var(--r-badge);
   font-size: var(--fs-small); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums;
 }
+
+.rank-badge[class*=" is-"] { border-color: transparent; background-origin: border-box; background-clip: border-box; }
+.rank-badge.is-n { background-image: var(--rank-n-bg); color: var(--rank-n-text); }
+.rank-badge.is-s { background-image: var(--rank-s-bg); color: var(--rank-s-text); }
+.rank-badge.is-a { background-color: var(--rank-a-bg); color: var(--rank-a-text); }
+.rank-badge.is-b { background-color: var(--rank-b-bg); color: var(--rank-b-text); }
+.rank-badge.is-c { background-color: var(--rank-c-bg); color: var(--rank-c-text); }
 .card-name { margin: 2px 0 0; font-size: var(--fs-name); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .card-name-foreign { font-size: calc(var(--fs-name) + 2px); }
 .card-local { margin: 0; font-size: var(--fs-small); color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
@@ -186,6 +197,16 @@ button:disabled { cursor: default; opacity: 0.5; }
 }
 .filter-section { margin-top: var(--s5); }
 .filter-title { margin: 0 0 var(--s2) var(--s2); font-size: var(--fs-small); font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; }
+
+.filter-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
+.filter-head .filter-title { margin-bottom: 0; }
+.filter-multi {
+  min-height: 44px; padding: 0 var(--s4);
+  border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--accent-text);
+  font-size: var(--fs-small); font-weight: 600; white-space: nowrap;
+}
+.filter-multi:active { background: var(--fill-pressed); }
+.filter-multi[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .filter-list { border-radius: var(--r-card); background: var(--bg); overflow: hidden; }
 .sheet .filter-list { background: var(--bg); }
 .filter-row {
@@ -199,11 +220,14 @@ button:disabled { cursor: default; opacity: 0.5; }
 .filter-row:active { background: var(--fill); }
 .filter-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s2); }
 .filter-row-label { line-height: 1.35; overflow-wrap: anywhere; }
-.filter-row-count { font-size: var(--fs-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.filter-row-count { flex: none; min-width: var(--count-w, 0); text-align: right; font-size: var(--fs-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .filter-check { color: var(--accent-text); stroke-width: 2.4; visibility: hidden; }
-.filter-row[aria-checked="true"] { font-weight: 600; }
+
 .filter-row[aria-checked="true"] .filter-check { visibility: visible; }
 .filter-row.is-empty .filter-row-label { color: var(--text-2); }
+
+.filter-list.is-multi .filter-check { visibility: visible; border: 1.5px solid var(--control-line); border-radius: 50%; padding: 2px; stroke: transparent; }
+.filter-list.is-multi .filter-row[aria-checked="true"] .filter-check { border-color: var(--accent); background: var(--accent); stroke: var(--on-accent); }
 .filter-more {
   width: 100%; min-height: var(--tap); margin-top: var(--s1);
   border: 0; background: none; color: var(--accent-text); font-weight: 600; text-align: left; padding: 0 var(--s4);
@@ -401,7 +425,7 @@ button:disabled { cursor: default; opacity: 0.5; }
   font-size: var(--fs-small); font-weight: 600; white-space: nowrap;
 }
 .chip:active { background: var(--fill-pressed); }
-.chip-count { color: var(--text-2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip-count { text-align: right; color: var(--text-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .chip[aria-pressed="true"] .chip-count { color: inherit; }
 .chip.is-empty { color: var(--text-2); }

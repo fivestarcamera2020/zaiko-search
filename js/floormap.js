@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=2b5f00307fb9';
+import { t } from './i18n.js?v=fb9da784a76a';
 
 export const MAP_GROUPS = Object.freeze({ new: 'np', p50: 'np', p30: 'p30', p20: 'p20', u20: 'uf', film: 'uf', try: 'try' });
 

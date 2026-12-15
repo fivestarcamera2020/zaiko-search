@@ -1,16 +1,16 @@
-import { CONFIG } from './config.js?v=2b5f00307fb9';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=2b5f00307fb9';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=2b5f00307fb9';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=2b5f00307fb9';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=2b5f00307fb9';
-import { LANGS, WELCOME } from './strings.js?v=2b5f00307fb9';
-import { appendCards, cardItem } from './render.js?v=2b5f00307fb9';
-import { openDetail, closeDetail } from './detail.js?v=2b5f00307fb9';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=2b5f00307fb9';
-import { findSimilar } from './similar.js?v=2b5f00307fb9';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=2b5f00307fb9';
-import { createIdleTimer } from './kiosk.js?v=2b5f00307fb9';
-import { hydrateIcons } from './icons.js?v=2b5f00307fb9';
+import { CONFIG } from './config.js?v=fb9da784a76a';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=fb9da784a76a';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=fb9da784a76a';
+import { prepareItems, pickMaker, runSearch, foreignNames, SORTS } from './search.js?v=fb9da784a76a';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=fb9da784a76a';
+import { LANGS, WELCOME } from './strings.js?v=fb9da784a76a';
+import { appendCards, cardItem } from './render.js?v=fb9da784a76a';
+import { openDetail, closeDetail } from './detail.js?v=fb9da784a76a';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=fb9da784a76a';
+import { findSimilar } from './similar.js?v=fb9da784a76a';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=fb9da784a76a';
+import { createIdleTimer } from './kiosk.js?v=fb9da784a76a';
+import { hydrateIcons } from './icons.js?v=fb9da784a76a';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -56,7 +56,7 @@ const els = {
   categoryBar: $('[data-category-bar]'),
 };
 
-const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), sort: 'new' });
+const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, sort: 'new' });
 const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
 
 let data = null;
@@ -74,8 +74,11 @@ function setData(payload) {
     models: buildModelIndex(payload.aliases),
     ranks: Array.isArray(payload.ranks) ? payload.ranks : DEFAULT_RANKS,
     hasCategory: payload.fields.includes('category'),
+    stock: new Map(),
     settings: { ...DEFAULT_SETTINGS, ...(payload.settings ?? {}) },
   };
+  data.stock.set('all', data.items.length);
+  data.items.forEach((it) => data.stock.set(it.category, (data.stock.get(it.category) ?? 0) + 1));
   $$('[data-shop-name]').forEach((n) => { n.textContent = data.settings.shopName; n.hidden = !data.settings.shopName; });
   els.categoryBar.hidden = !data.hasCategory;
   els.loading.hidden = true;
@@ -237,17 +240,20 @@ function drawFilters() {
   const ctx = {
     state,
     facets: current.facets,
+    base: current.base,
     ranks: data.ranks,
     showAllMakers: state.showAllMakers,
     onPrice: (id) => { state.price = id; update(); },
     onRank: (r) => { toggle(state.ranks, r); update(); },
-    onMaker: (m) => { toggle(state.makers, m); update(); },
+    onMaker: (m) => { pickMaker(state.makers, m, state.multiMaker); update(); },
+    onToggleMulti: () => { state.multiMaker = !state.multiMaker; drawFilters(); },
     onToggleMakers: () => { state.showAllMakers = !state.showAllMakers; drawFilters(); },
   };
   els.filterRoots.forEach((root) => renderFilters(root, ctx));
   renderCategoryBar(els.categoryBar, {
     state,
     facets: current.facets,
+    stock: data.stock,
     total: [...current.facets.categories.values()].reduce((a, b) => a + b, 0),
     onAll: () => { state.categories.clear(); update(); },
     onCategory: (id) => { toggle(state.categories, id); update(); },
