@@ -1,5 +1,5 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=2875f13db8c6';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=2875f13db8c6';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=40bf30a46627';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=40bf30a46627';
 
 export const OTHER_MAKER = 'その他';
 
@@ -47,7 +47,7 @@ export function prepareItems(payload) {
       category: idx.category < 0 ? '' : (CATEGORY_IDS.includes(text(row, idx.category)) ? text(row, idx.category) : OTHER_CATEGORY),
       description: text(row, idx.description),
       accessories: text(row, idx.accessories),
-      image: text(row, idx.image),
+      image: idx.image >= 0 ? text(row, idx.image) : null, // null：写真の項目がないデータ。''：写真がない商品
     };
     item.names = {};
     for (const lang of TERM_LANGS) {

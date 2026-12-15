@@ -8,6 +8,7 @@ const PATHS = {
   cards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   list: 'M4 6h16M4 12h16M4 18h16',
   chevron: 'M9 6l6 6-6 6',
+  camera: 'M4 8.5h3.5L9 6h6l1.5 2.5H20V18.5H4zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z',
   home: 'M4 11l8-7 8 7M6.5 9.5V20h4v-5.5h3V20h4V9.5',
   sparkle: 'M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9zM18.5 15v5M16 17.5h5',
 };

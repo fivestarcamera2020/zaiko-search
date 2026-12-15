@@ -1,8 +1,8 @@
-import { t, getLang } from './i18n.js?v=2cc55817e688';
-import { createCard, appendCards } from './render.js?v=2cc55817e688';
-import { locateItem } from './location.js?v=2cc55817e688';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=2cc55817e688';
-import { findNearby } from './similar.js?v=2cc55817e688';
+import { t, getLang } from './i18n.js?v=a4af5b4ea2cb';
+import { createCard, appendCards } from './render.js?v=a4af5b4ea2cb';
+import { locateItem } from './location.js?v=a4af5b4ea2cb';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=a4af5b4ea2cb';
+import { findNearby } from './similar.js?v=a4af5b4ea2cb';
 
 export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const title = dialog.querySelector('[data-detail-title]');
@@ -11,7 +11,7 @@ export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   title.textContent = foreign?.length ? foreign.join(' / ') : (item.names?.[getLang()] ?? item.name);
   body.replaceChildren();
 
-  const card = createCard(item, foreign, { tappable: false });
+  const card = createCard(item, foreign, { tappable: false, photoSizes: '(max-width: 640px) 92vw, 380px' });
   card.classList.add('detail-card');
   body.append(card);
 

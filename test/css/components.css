@@ -129,7 +129,11 @@ button:disabled { cursor: default; opacity: 0.5; }
 
 
 .card { background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
-.card-image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--bg); }
+
+.card-photo { flex: none; aspect-ratio: 3 / 2; overflow: hidden; background: var(--fill); }
+.card-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-photo.is-none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); color: var(--text-2); font-size: var(--fs-small); }
+.card-photo-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .card-body { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s1); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .card-maker { font-size: var(--fs-small); font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; }
@@ -173,7 +177,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .results.is-list .card:first-child { border-radius: var(--r-card) var(--r-card) 0 0; }
 .results.is-list .card:last-child { border-radius: 0 0 var(--r-card) var(--r-card); }
 .results.is-list .card:only-child { border-radius: var(--r-card); }
-.results.is-list .card-image { display: none; }
+.results.is-list .card-photo { display: none; }
 .results.is-list .card-body {
   display: grid; grid-template-columns: 1fr auto; column-gap: var(--s4); row-gap: 2px;
   padding: var(--s3) var(--s4);
@@ -263,6 +267,10 @@ button:disabled { cursor: default; opacity: 0.5; }
 .detail-body { padding: 0 var(--s5) max(var(--s6), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--s6); }
 
 .detail-body > * { flex: none; }
+
+@media (min-width: 641px) {
+  .detail-card.has-photo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+}
 .detail-section { display: flex; flex-direction: column; gap: var(--s3); }
 .detail-heading { margin: 0; font-size: 20px; font-weight: 700; }
 .detail-where { margin: 0; font-size: 19px; font-weight: 700; }

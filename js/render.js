@@ -1,6 +1,8 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=2875f13db8c6';
-import { OTHER_MAKER } from './search.js?v=2875f13db8c6';
-import { rankBadge } from './rankbadge.js?v=2875f13db8c6';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=40bf30a46627';
+import { OTHER_MAKER } from './search.js?v=40bf30a46627';
+import { rankBadge } from './rankbadge.js?v=40bf30a46627';
+import { icon } from './icons.js?v=40bf30a46627';
+import { photoSrc, photoSrcSet } from './photo.js?v=40bf30a46627';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -11,7 +13,33 @@ function el(tag, className, text) {
 
 export const cardItem = new WeakMap();
 
-export function createCard(item, foreign = null, { tappable = true } = {}) {
+const CARD_PHOTO_SIZES = '(max-width: 560px) 92vw, 320px';
+
+function photoFrame(url, sizes) {
+  const frame = el('div', 'card-photo');
+  const none = () => {
+    frame.classList.add('is-none');
+    frame.replaceChildren(icon('camera', 'card-photo-icon'), el('span', '', t('noPhoto')));
+  };
+  const src = photoSrc(url, 640);
+  if (!src) {
+    none();
+    return frame;
+  }
+  const img = el('img', 'card-image');
+  img.alt = ''; // 商品名はすぐ下に文字で出ている
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', none, { once: true });
+  img.sizes = sizes;
+  img.srcset = photoSrcSet(url, [320, 640, 960]);
+  img.src = src;
+  frame.append(img);
+  return frame;
+}
+
+export function createCard(item, foreign = null, { tappable = true, photoSizes = CARD_PHOTO_SIZES } = {}) {
   const card = el('article', 'card');
   if (tappable) {
     card.classList.add('is-tappable');
@@ -20,14 +48,9 @@ export function createCard(item, foreign = null, { tappable = true } = {}) {
     cardItem.set(card, item);
   }
 
-  if (item.image) {
-    const img = el('img', 'card-image');
-    img.src = item.image;
-    img.alt = '';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.referrerPolicy = 'no-referrer';
-    card.append(img);
+  if (item.image !== null) {
+    card.classList.add('has-photo');
+    card.append(photoFrame(item.image, photoSizes));
   }
 
   const body = el('div', 'card-body');
