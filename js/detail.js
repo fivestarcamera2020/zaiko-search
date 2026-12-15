@@ -1,8 +1,8 @@
-import { t, getLang } from './i18n.js?v=40bf30a46627';
-import { createCard, appendCards } from './render.js?v=40bf30a46627';
-import { locateItem } from './location.js?v=40bf30a46627';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=40bf30a46627';
-import { findNearby } from './similar.js?v=40bf30a46627';
+import { t, getLang } from './i18n.js?v=1556fed7a49f';
+import { createCard, appendCards } from './render.js?v=1556fed7a49f';
+import { locateItem } from './location.js?v=1556fed7a49f';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=1556fed7a49f';
+import { findNearby } from './similar.js?v=1556fed7a49f';
 
 export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const title = dialog.querySelector('[data-detail-title]');
@@ -21,12 +21,11 @@ export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   let map = null;
   if (loc?.floor === 'b1') {
     text.textContent = t('whereB1', { where: loc.zones.map((z) => t('zoneWhere')[z]).join(' / ') });
-    map = createFloorMap(loc.maybeTry ? [...loc.zones, 'try'] : loc.zones);
+    map = createFloorMap(loc.zones);
   } else {
     text.textContent = t(loc?.floor === '2f' ? 'where2F' : 'whereAsk');
   }
   where.append(text);
-  if (loc?.maybeTry) where.append(el('p', 'detail-where-note', t('whereMaybeTry')));
   if (map) {
     const box = el('div', 'detail-map');
     box.append(map);

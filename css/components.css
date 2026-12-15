@@ -274,7 +274,6 @@ button:disabled { cursor: default; opacity: 0.5; }
 .detail-section { display: flex; flex-direction: column; gap: var(--s3); }
 .detail-heading { margin: 0; font-size: 20px; font-weight: 700; }
 .detail-where { margin: 0; font-size: 19px; font-weight: 700; }
-.detail-where-note { margin: 0; font-size: 15px; color: var(--text-2); }
 .detail-none { margin: 0; color: var(--text-2); }
 .detail-map { background: #fafafc; border-radius: var(--r-card); padding: var(--s3); display: flex; justify-content: center; }
 .detail-map .floormap { width: 100%; height: auto; max-height: 420px; }
@@ -329,7 +328,7 @@ button:disabled { cursor: default; opacity: 0.5; }
   --z-p50: #d70015;  --z-p50-bg: #ffe3e1;
   --z-new: #1c1c1e;  --z-new-bg: #ffd60a;
   --z-film: #7a5c3a; --z-film-bg: #f1e9df;
-  --z-try: #c4123e;  --z-try-bg: #ffe4ea;
+  --z-flat20: #c4123e;  --z-flat20-bg: #ffe4ea;
   --z-acc: #3a3a3c;  --z-acc-bg: #ececf0;
   --z-island: #636366; --z-island-bg: #f2f2f7;
   --z-counter: #0071e3; --z-counter-bg: #e5f0fc; --z-counter-text: #0066cc;
@@ -344,7 +343,6 @@ button:disabled { cursor: default; opacity: 0.5; }
 .floormap .fm-t2b { font-size: 22px; font-weight: 700; }
 .floormap .fm-t3 { font-size: 18px; font-weight: 700; }
 .floormap .fm-t4 { font-size: 19px; font-weight: 700; }
-.floormap .fm-t5 { font-size: 16px; }
 .floormap .fm-t6 { font-size: 15px; }
 .floormap .fm-t7 { font-size: 20px; font-weight: 700; }
 .floormap .fm-shape { stroke-width: 2.5; }
@@ -352,7 +350,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .floormap .fm-u20 .fm-shape { fill: var(--z-u20-bg); stroke: var(--z-u20); }
 .floormap .fm-p30 .fm-shape { fill: var(--z-p30-bg); stroke: var(--z-p30); }
 .floormap .fm-p50 .fm-shape { fill: var(--z-p50-bg); stroke: var(--z-p50); }
-.floormap .fm-try .fm-shape { fill: var(--z-try-bg); stroke: var(--z-try); }
+.floormap .fm-flat20 .fm-shape { fill: var(--z-flat20-bg); stroke: var(--z-flat20); }
 .floormap .fm-acc .fm-shape { fill: var(--z-acc-bg); stroke: var(--z-acc); }
 .floormap .fm-island .fm-shape { fill: var(--z-island-bg); stroke: var(--z-island); }
 .floormap .fm-counter .fm-shape { fill: var(--z-counter-bg); stroke: var(--z-counter); }
@@ -363,7 +361,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .floormap .fm-c-p30 { fill: var(--z-p30); }
 .floormap .fm-c-p50 { fill: var(--z-p50); }
 .floormap .fm-c-new { fill: var(--z-new); }
-.floormap .fm-c-try { fill: var(--z-try); }
+.floormap .fm-c-flat20 { fill: var(--z-flat20); }
 .floormap .fm-c-acc { fill: var(--z-acc); }
 .floormap .fm-c-island { fill: #3a3a3c; }
 .floormap .fm-c-counter { fill: var(--z-counter-text); }

@@ -1,6 +1,6 @@
-import { t } from './i18n.js?v=40bf30a46627';
+import { t } from './i18n.js?v=1556fed7a49f';
 
-export const MAP_GROUPS = Object.freeze({ new: 'np', p50: 'np', p30: 'p30', p20: 'p20', u20: 'uf', film: 'uf', try: 'try' });
+export const MAP_GROUPS = Object.freeze({ new: 'np', p50: 'np', p30: 'p30', p20: 'p20', u20: 'uf', film: 'uf', flat20: 'flat20' });
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -43,12 +43,12 @@ export function createFloorMap(zones = []) {
     g.append(label(277, 383, L.new, 'fm-t3 fm-c-new', 82));
     lines(g, 277, [416, 442], 428, L.p50, 'fm-t2b fm-c-p50', 82);
   }));
-  svg.append(zone('try', active, [36, 372, 90, 92], 'try', (g) => {
-    g.append(
-      label(81, 401, L.try, 'fm-t3 fm-c-try', 82),
-      label(81, 429, L.tryPrice, 'fm-t4 fm-c-try', 82),
-      label(81, 454, L.tryAll, 'fm-t5', 82),
-    );
+  svg.append(zone('flat20', active, [36, 372, 90, 92], 'flat20', (g) => {
+    L.flat20.forEach((line, i) => {
+      const el = label(81, 399 + i * 26, line, 'fm-t4 fm-c-flat20', 80);
+      el.dataset.group = 'flat20'; // 3行を同じ大きさにそろえる
+      g.append(el);
+    });
   }));
   svg.append(zone(null, active, [36, 472, 90, 34], 'counter', (g) => {
     g.append(label(81, 496, L.counter, 'fm-t3 fm-c-counter', 82));

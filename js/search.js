@@ -1,5 +1,5 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=40bf30a46627';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=40bf30a46627';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=1556fed7a49f';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=1556fed7a49f';
 
 export const OTHER_MAKER = 'その他';
 
