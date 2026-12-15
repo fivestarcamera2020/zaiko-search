@@ -23,16 +23,16 @@
   --focus: #0071e3;
 
   
-  --rank-n-bg: linear-gradient(135deg, #f7e3a1 0%, #dcb040 50%, #c0922a 100%);
-  --rank-n-text: #2b1d00;
-  --rank-s-bg: linear-gradient(135deg, #f4f5f7 0%, #c9cdd3 50%, #a6acb5 100%);
-  --rank-s-text: #1d1d1f;
-  --rank-a-bg: #d70015;
-  --rank-a-text: #ffffff;
-  --rank-b-bg: #0060df;
-  --rank-b-text: #ffffff;
-  --rank-c-bg: #ffe100;
-  --rank-c-text: #1d1d1f;
+  --rank-n-line: #d4a017;
+  --rank-n-text: #b08500;
+  --rank-s-line: #a1a7b0;
+  --rank-s-text: #656b74;
+  --rank-a-line: #d70015;
+  --rank-a-text: #d70015;
+  --rank-b-line: #0060df;
+  --rank-b-text: #0060df;
+  --rank-c-line: #34c759;
+  --rank-c-text: #16a03c;
 
   
   --glass-bg: rgba(255, 255, 255, 0.66);
@@ -85,6 +85,16 @@
     --accent-text: #4aa3ff;
     --accent-soft: rgba(10, 132, 255, 0.2);
     --focus: #4aa3ff;
+    --rank-n-line: #e3b341;
+    --rank-n-text: #e3b341;
+    --rank-s-line: #c9cdd3;
+    --rank-s-text: #c9cdd3;
+    --rank-a-line: #ff6961;
+    --rank-a-text: #ff6961;
+    --rank-b-line: #5aa9ff;
+    --rank-b-text: #5aa9ff;
+    --rank-c-line: #30d158;
+    --rank-c-text: #30d158;
     --glass-bg: rgba(44, 44, 46, 0.66);
     --glass-edge: rgba(255, 255, 255, 0.14);
     --glass-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);

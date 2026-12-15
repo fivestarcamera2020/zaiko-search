@@ -1,6 +1,6 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=4e059561ef32';
-import { OTHER_MAKER } from './search.js?v=4e059561ef32';
-import { rankBadge } from './rankbadge.js?v=4e059561ef32';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=2cc55817e688';
+import { OTHER_MAKER } from './search.js?v=2cc55817e688';
+import { rankBadge } from './rankbadge.js?v=2cc55817e688';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

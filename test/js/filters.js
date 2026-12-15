@@ -1,7 +1,7 @@
-import { t, rankText } from './i18n.js?v=4e059561ef32';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=4e059561ef32';
-import { icon } from './icons.js?v=4e059561ef32';
-import { rankBadge } from './rankbadge.js?v=4e059561ef32';
+import { t, rankText } from './i18n.js?v=2cc55817e688';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=2cc55817e688';
+import { icon } from './icons.js?v=2cc55817e688';
+import { rankBadge } from './rankbadge.js?v=2cc55817e688';
 
 const MAKER_PREVIEW = 12;
 

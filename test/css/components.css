@@ -141,12 +141,11 @@ button:disabled { cursor: default; opacity: 0.5; }
   font-size: var(--fs-small); font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums;
 }
 
-.rank-badge[class*=" is-"] { border-color: transparent; background-origin: border-box; background-clip: border-box; }
-.rank-badge.is-n { background-image: var(--rank-n-bg); color: var(--rank-n-text); }
-.rank-badge.is-s { background-image: var(--rank-s-bg); color: var(--rank-s-text); }
-.rank-badge.is-a { background-color: var(--rank-a-bg); color: var(--rank-a-text); }
-.rank-badge.is-b { background-color: var(--rank-b-bg); color: var(--rank-b-text); }
-.rank-badge.is-c { background-color: var(--rank-c-bg); color: var(--rank-c-text); }
+.rank-badge.is-n { border-color: var(--rank-n-line); color: var(--rank-n-text); }
+.rank-badge.is-s { border-color: var(--rank-s-line); color: var(--rank-s-text); }
+.rank-badge.is-a { border-color: var(--rank-a-line); color: var(--rank-a-text); }
+.rank-badge.is-b { border-color: var(--rank-b-line); color: var(--rank-b-text); }
+.rank-badge.is-c { border-color: var(--rank-c-line); color: var(--rank-c-text); }
 .card-name { margin: 2px 0 0; font-size: var(--fs-name); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .card-name-foreign { font-size: calc(var(--fs-name) + 2px); }
 .card-local { margin: 0; font-size: var(--fs-small); color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
