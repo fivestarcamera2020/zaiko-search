@@ -169,3 +169,11 @@ body::before {
   .category-bar { display: contents; }
   .category-row .category-multi { margin: 0 0 0 auto; }
 }
+
+
+@media (min-width: 1000px) and (any-pointer: coarse) {
+  .app { height: 100dvh; }
+  .main { height: 100dvh; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+  
+  .main > * { flex: none; }
+}

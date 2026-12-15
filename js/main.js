@@ -1,16 +1,17 @@
-import { CONFIG } from './config.js?v=1556fed7a49f';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=1556fed7a49f';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=1556fed7a49f';
-import { prepareItems, pickFrom, runSearch, foreignNames, SORTS } from './search.js?v=1556fed7a49f';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=1556fed7a49f';
-import { LANGS, WELCOME } from './strings.js?v=1556fed7a49f';
-import { appendCards, cardItem } from './render.js?v=1556fed7a49f';
-import { openDetail, closeDetail } from './detail.js?v=1556fed7a49f';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=1556fed7a49f';
-import { findSimilar } from './similar.js?v=1556fed7a49f';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=1556fed7a49f';
-import { createIdleTimer } from './kiosk.js?v=1556fed7a49f';
-import { hydrateIcons } from './icons.js?v=1556fed7a49f';
+import { CONFIG } from './config.js?v=24d9fcac882e';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=24d9fcac882e';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=24d9fcac882e';
+import { prepareItems, pickFrom, runSearch, foreignNames, SORTS } from './search.js?v=24d9fcac882e';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=24d9fcac882e';
+import { LANGS, WELCOME } from './strings.js?v=24d9fcac882e';
+import { appendCards, cardItem } from './render.js?v=24d9fcac882e';
+import { openDetail, closeDetail } from './detail.js?v=24d9fcac882e';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=24d9fcac882e';
+import { findSimilar } from './similar.js?v=24d9fcac882e';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=24d9fcac882e';
+import { createIdleTimer } from './kiosk.js?v=24d9fcac882e';
+import { createListScroller } from './listscroll.js?v=24d9fcac882e';
+import { hydrateIcons } from './icons.js?v=24d9fcac882e';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -63,6 +64,7 @@ const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
 
 let data = null;
 let current = { results: [], facets: null };
+const list = createListScroller({ main: $('.main'), sentinel: els.sentinel, onNearEnd: () => renderMore() });
 let rendered = 0;
 let lastCheck = 0;
 let checking = null;
@@ -194,7 +196,7 @@ function update({ keepScroll = false } = {}) {
   els.results.replaceChildren();
   rendered = 0;
   renderMore();
-  if (!keepScroll) window.scrollTo({ top: 0 });
+  if (!keepScroll) list.toTop();
 
   const n = current.results.length;
   els.count.textContent = t('count', { n: n.toLocaleString() });
@@ -388,7 +390,7 @@ function enterApp(lang) {
   els.app.hidden = true;
   els.homeQ.value = '';
   els.home.hidden = false;
-  window.scrollTo({ top: 0 });
+  list.toTop();
   if (KIOSK) idle.start();
 }
 
@@ -416,7 +418,7 @@ function backToWelcome() {
   els.homeQ.value = '';
   els.homeQ.blur();
   els.welcome.hidden = false;
-  window.scrollTo({ top: 0 });
+  list.toTop();
   reloadForNewApp();
 }
 
@@ -497,10 +499,6 @@ function wire() {
   root.dataset.input = 'pointer';
   document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Tab') root.dataset.input = 'keyboard'; }, true);
-
-  new IntersectionObserver((entries) => {
-    if (entries.some((en) => en.isIntersecting)) renderMore();
-  }, { rootMargin: '800px 0px' }).observe(els.sentinel);
 
   setInterval(() => { checkForUpdate(); checkApp(); }, CONFIG.recheckMinutes * 60 * 1000);
   document.addEventListener('visibilitychange', () => {

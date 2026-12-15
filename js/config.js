@@ -3,7 +3,7 @@ export const CONFIG = Object.freeze({
   mockUrl: '',
   storageKey: 'zaiko-search:prod:v1',
   prefsKey: 'zaiko-search:prod:prefs',
-  appVersion: '1556fed7a49f',
+  appVersion: '24d9fcac882e',
   pageSize: 40,
   recheckMinutes: 60,
   requestTimeoutMs: 20000,
