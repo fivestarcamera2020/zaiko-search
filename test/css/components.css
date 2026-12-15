@@ -280,6 +280,7 @@ button:disabled { cursor: default; opacity: 0.5; }
 .quiz-option-count { flex: none; font-size: 15px; color: var(--text-2); white-space: nowrap; }
 .quiz-swatch { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
 .quiz-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.quiz-note { margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-card); background: var(--accent-soft); color: var(--accent-text); font-size: 17px; font-weight: 600; line-height: 1.5; }
 .quiz-chip { padding: 4px 12px; border-radius: var(--r-pill); background: var(--fill); font-size: 14px; font-weight: 600; }
 .results.quiz-results { padding: 0; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .quiz-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); }

@@ -1,5 +1,5 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=1a117a241d4d';
-import { OTHER_MAKER } from './search.js?v=1a117a241d4d';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=3e0976c2d423';
+import { OTHER_MAKER } from './search.js?v=3e0976c2d423';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

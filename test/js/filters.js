@@ -1,6 +1,6 @@
-import { t, rankText } from './i18n.js?v=bb4a73b3469a';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=bb4a73b3469a';
-import { icon } from './icons.js?v=bb4a73b3469a';
+import { t, rankText } from './i18n.js?v=d2d4cf82f1ac';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=d2d4cf82f1ac';
+import { icon } from './icons.js?v=d2d4cf82f1ac';
 
 const MAKER_PREVIEW = 12;
 

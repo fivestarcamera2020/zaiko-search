@@ -1,7 +1,7 @@
-import { t } from './i18n.js?v=1a117a241d4d';
-import { appendCards } from './render.js?v=1a117a241d4d';
-import { OTHER_MAKER } from './search.js?v=1a117a241d4d';
-import { quizStep, QUIZ_LIMIT } from './quiz.js?v=1a117a241d4d';
+import { t } from './i18n.js?v=3e0976c2d423';
+import { appendCards } from './render.js?v=3e0976c2d423';
+import { OTHER_MAKER } from './search.js?v=3e0976c2d423';
+import { quizStep, QUIZ_LIMIT } from './quiz.js?v=3e0976c2d423';
 
 const SWATCH = {
   black: '#1c1c1e', silver: '#c7c7cc', white: '#ffffff', red: '#e5302f', blue: '#2f6fde', pink: '#f49ac1', gold: '#d4af37',
@@ -107,6 +107,8 @@ function resultView(step) {
     for (const { q, a } of chosen) chips.append(el('span', 'quiz-chip', labelOf(q, a)[0]));
     out.push(chips);
   }
+
+  if (results.length) out.push(el('p', 'quiz-note', t('quizTryNote')));
 
   const grid = el('div', 'results is-cards quiz-results');
   appendCards(grid, results, 0, Math.min(ctx.shown, results.length));
