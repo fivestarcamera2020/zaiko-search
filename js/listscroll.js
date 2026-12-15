@@ -6,8 +6,9 @@ export function createListScroller({ main, sentinel, onNearEnd, win = window }) 
   let top = 0; // いま見ている位置（向きを変えたときに引き継ぐ）
   let watcher = null;
 
-  main.addEventListener('scroll', () => { if (wide.matches) top = main.scrollTop; }, { passive: true });
-  win.addEventListener('scroll', () => { if (!wide.matches) top = win.scrollY; }, { passive: true });
+  const settled = () => wide.matches === (win.getComputedStyle(main).overflowY !== 'visible');
+  main.addEventListener('scroll', () => { if (wide.matches && settled()) top = main.scrollTop; }, { passive: true });
+  win.addEventListener('scroll', () => { if (!wide.matches && settled()) top = win.scrollY; }, { passive: true });
 
   function watch() {
     watcher?.disconnect();
