@@ -1,16 +1,16 @@
-import { CONFIG } from './config.js?v=ed2cb4faeb74';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=ed2cb4faeb74';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=ed2cb4faeb74';
-import { prepareItems, pickMaker, runSearch, foreignNames, SORTS } from './search.js?v=ed2cb4faeb74';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=ed2cb4faeb74';
-import { LANGS, WELCOME } from './strings.js?v=ed2cb4faeb74';
-import { appendCards, cardItem } from './render.js?v=ed2cb4faeb74';
-import { openDetail, closeDetail } from './detail.js?v=ed2cb4faeb74';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=ed2cb4faeb74';
-import { findSimilar } from './similar.js?v=ed2cb4faeb74';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=ed2cb4faeb74';
-import { createIdleTimer } from './kiosk.js?v=ed2cb4faeb74';
-import { hydrateIcons } from './icons.js?v=ed2cb4faeb74';
+import { CONFIG } from './config.js?v=4e059561ef32';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=4e059561ef32';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=4e059561ef32';
+import { prepareItems, pickFrom, runSearch, foreignNames, SORTS } from './search.js?v=4e059561ef32';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=4e059561ef32';
+import { LANGS, WELCOME } from './strings.js?v=4e059561ef32';
+import { appendCards, cardItem } from './render.js?v=4e059561ef32';
+import { openDetail, closeDetail } from './detail.js?v=4e059561ef32';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=4e059561ef32';
+import { findSimilar } from './similar.js?v=4e059561ef32';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=4e059561ef32';
+import { createIdleTimer } from './kiosk.js?v=4e059561ef32';
+import { hydrateIcons } from './icons.js?v=4e059561ef32';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -53,10 +53,12 @@ const els = {
   refreshButtons: $$('[data-action="refresh"]'),
   filterRoots: $$('[data-filter-root]'),
   filterCount: $('[data-filter-count]'),
+  categoryRow: $('[data-category-row]'),
   categoryBar: $('[data-category-bar]'),
+  multiCategory: $('[data-action="multi-category"]'),
 };
 
-const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, sort: 'new' });
+const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, multiCategory: false, sort: 'new' });
 const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
 
 let data = null;
@@ -80,7 +82,7 @@ function setData(payload) {
   data.stock.set('all', data.items.length);
   data.items.forEach((it) => data.stock.set(it.category, (data.stock.get(it.category) ?? 0) + 1));
   $$('[data-shop-name]').forEach((n) => { n.textContent = data.settings.shopName; n.hidden = !data.settings.shopName; });
-  els.categoryBar.hidden = !data.hasCategory;
+  els.categoryRow.hidden = !data.hasCategory;
   els.loading.hidden = true;
   els.unavailable.hidden = true;
   updateDataTime();
@@ -245,7 +247,7 @@ function drawFilters() {
     showAllMakers: state.showAllMakers,
     onPrice: (id) => { state.price = id; update(); },
     onRank: (r) => { toggle(state.ranks, r); update(); },
-    onMaker: (m) => { pickMaker(state.makers, m, state.multiMaker); update(); },
+    onMaker: (m) => { pickFrom(state.makers, m, state.multiMaker); update(); },
     onToggleMulti: () => { state.multiMaker = !state.multiMaker; drawFilters(); },
     onToggleMakers: () => { state.showAllMakers = !state.showAllMakers; drawFilters(); },
   };
@@ -255,9 +257,10 @@ function drawFilters() {
     facets: current.facets,
     stock: data.stock,
     total: [...current.facets.categories.values()].reduce((a, b) => a + b, 0),
-    onAll: () => { state.categories.clear(); update(); },
-    onCategory: (id) => { toggle(state.categories, id); update(); },
+    onCategory: (id) => { pickFrom(state.categories, id, state.multiCategory); update(); },
   });
+  els.categoryRow.classList.toggle('is-multi', state.multiCategory);
+  els.multiCategory.setAttribute('aria-pressed', String(state.multiCategory));
 }
 
 function toggle(set, value) {
@@ -464,6 +467,7 @@ function wire() {
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   $$('[data-action="reset"]').forEach((b) => b.addEventListener('click', resetFilters));
   els.refreshButtons.forEach((b) => b.addEventListener('click', manualRefresh));
+  els.multiCategory.addEventListener('click', () => { state.multiCategory = !state.multiCategory; if (data) drawFilters(); });
   $$('[data-action="open-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.showModal()));
   $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
   els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });

@@ -1,7 +1,7 @@
-import { t, rankText } from './i18n.js?v=fb9da784a76a';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=fb9da784a76a';
-import { icon } from './icons.js?v=fb9da784a76a';
-import { rankBadge } from './rankbadge.js?v=fb9da784a76a';
+import { t, rankText } from './i18n.js?v=03594e15aecc';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=03594e15aecc';
+import { icon } from './icons.js?v=03594e15aecc';
+import { rankBadge } from './rankbadge.js?v=03594e15aecc';
 
 const MAKER_PREVIEW = 12;
 
@@ -72,7 +72,7 @@ export function renderFilters(root, ctx) {
   const makerRole = single ? 'radio' : 'checkbox';
   maker.list.classList.toggle('is-multi', multi);
   holdCountWidth(maker.list, hitCount);
-  const multiButton = el('button', 'filter-multi', t('makerMulti'));
+  const multiButton = el('button', 'multi-toggle', t('multiSelect'));
   multiButton.type = 'button';
   multiButton.setAttribute('aria-pressed', String(multi));
   multiButton.addEventListener('click', ctx.onToggleMulti);
@@ -130,7 +130,7 @@ export function renderCategoryBar(root, ctx) {
     return button;
   };
   const frag = document.createDocumentFragment();
-  frag.append(chip('all', t('categoryAll'), ctx.total, state.categories.size === 0, ctx.onAll));
+  frag.append(chip('all', t('categoryAll'), ctx.total, state.categories.size === 0, () => ctx.onCategory(null)));
   CATEGORY_IDS.forEach((id) => {
     frag.append(chip(id, names[id], facets.categories.get(id) ?? 0, state.categories.has(id), () => ctx.onCategory(id)));
   });

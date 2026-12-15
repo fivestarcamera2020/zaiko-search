@@ -200,13 +200,14 @@ button:disabled { cursor: default; opacity: 0.5; }
 
 .filter-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
 .filter-head .filter-title { margin-bottom: 0; }
-.filter-multi {
+
+.multi-toggle {
   min-height: 44px; padding: 0 var(--s4);
   border: 0; border-radius: var(--r-pill); background: var(--fill); color: var(--accent-text);
   font-size: var(--fs-small); font-weight: 600; white-space: nowrap;
 }
-.filter-multi:active { background: var(--fill-pressed); }
-.filter-multi[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.multi-toggle:active { background: var(--fill-pressed); }
+.multi-toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .filter-list { border-radius: var(--r-card); background: var(--bg); overflow: hidden; }
 .sheet .filter-list { background: var(--bg); }
 .filter-row {
@@ -429,6 +430,8 @@ button:disabled { cursor: default; opacity: 0.5; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .chip[aria-pressed="true"] .chip-count { color: inherit; }
 .chip.is-empty { color: var(--text-2); }
+
+.category-row.is-multi .chip[aria-pressed="false"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
 
 .home-title { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: 0.01em; text-align: center; }

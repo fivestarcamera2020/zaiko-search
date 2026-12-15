@@ -1,5 +1,5 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=ed2cb4faeb74';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=ed2cb4faeb74';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=4e059561ef32';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=4e059561ef32';
 
 export const OTHER_MAKER = 'その他';
 
@@ -81,15 +81,15 @@ function matchesQuery(item, groups) {
   return groups.every((alts) => alts.some((a) => item.index.includes(a)));
 }
 
-export function pickMaker(makers, name, multi) {
-  if (name == null) { makers.clear(); return; }
+export function pickFrom(selected, value, multi) {
+  if (value == null) { selected.clear(); return; }
   if (multi) {
-    if (!makers.delete(name)) makers.add(name);
+    if (!selected.delete(value)) selected.add(value);
     return;
   }
-  const wasOnlyOne = makers.size === 1 && makers.has(name);
-  makers.clear();
-  if (!wasOnlyOne) makers.add(name);
+  const wasOnlyOne = selected.size === 1 && selected.has(value);
+  selected.clear();
+  if (!wasOnlyOne) selected.add(value);
 }
 
 export function runSearch(items, state, aliasTable, ranks = RANK_ORDER) {

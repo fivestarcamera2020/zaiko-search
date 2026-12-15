@@ -1,7 +1,7 @@
-import { t } from './i18n.js?v=fb9da784a76a';
-import { appendCards } from './render.js?v=fb9da784a76a';
-import { OTHER_MAKER } from './search.js?v=fb9da784a76a';
-import { quizStep, QUIZ_LIMIT } from './quiz.js?v=fb9da784a76a';
+import { t } from './i18n.js?v=03594e15aecc';
+import { appendCards } from './render.js?v=03594e15aecc';
+import { OTHER_MAKER } from './search.js?v=03594e15aecc';
+import { quizStep, QUIZ_LIMIT } from './quiz.js?v=03594e15aecc';
 
 const SWATCH = {
   black: '#1c1c1e', silver: '#c7c7cc', white: '#ffffff', red: '#e5302f', blue: '#2f6fde', pink: '#f49ac1', gold: '#d4af37',
