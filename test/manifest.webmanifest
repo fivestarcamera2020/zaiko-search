@@ -1,13 +1,13 @@
 {
-  "name": "在庫検索",
-  "short_name": "在庫検索",
+  "name": "在庫検索 店員",
+  "short_name": "在庫検索 店員",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f2f2f7",
   "theme_color": "#f2f2f7",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "img/staff-icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/staff-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

@@ -1,16 +1,16 @@
-import { CONFIG } from './config.js?v=3e0976c2d423';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=3e0976c2d423';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=3e0976c2d423';
-import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=3e0976c2d423';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=3e0976c2d423';
-import { LANGS, WELCOME } from './strings.js?v=3e0976c2d423';
-import { appendCards, cardItem } from './render.js?v=3e0976c2d423';
-import { openDetail, closeDetail } from './detail.js?v=3e0976c2d423';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=3e0976c2d423';
-import { findSimilar } from './similar.js?v=3e0976c2d423';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=3e0976c2d423';
-import { createIdleTimer } from './kiosk.js?v=3e0976c2d423';
-import { hydrateIcons } from './icons.js?v=3e0976c2d423';
+import { CONFIG } from './config.js?v=2b5f00307fb9';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=2b5f00307fb9';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=2b5f00307fb9';
+import { prepareItems, runSearch, foreignNames, SORTS } from './search.js?v=2b5f00307fb9';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=2b5f00307fb9';
+import { LANGS, WELCOME } from './strings.js?v=2b5f00307fb9';
+import { appendCards, cardItem } from './render.js?v=2b5f00307fb9';
+import { openDetail, closeDetail } from './detail.js?v=2b5f00307fb9';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=2b5f00307fb9';
+import { findSimilar } from './similar.js?v=2b5f00307fb9';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=2b5f00307fb9';
+import { createIdleTimer } from './kiosk.js?v=2b5f00307fb9';
+import { hydrateIcons } from './icons.js?v=2b5f00307fb9';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -506,6 +506,11 @@ function addManifest() {
   link.rel = 'manifest';
   link.href = KIOSK ? 'manifest-kiosk.webmanifest' : 'manifest.webmanifest';
   document.head.append(link);
+  if (!KIOSK) {
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', 'img/staff-touch-icon.png');
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', 'img/staff-icon.svg');
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', '在庫検索 店員');
+  }
 }
 
 function buildLangMenu() {
