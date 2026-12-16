@@ -1,17 +1,18 @@
-import { CONFIG } from './config.js?v=32add6a5efbb';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=32add6a5efbb';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=32add6a5efbb';
-import { prepareItems, pickFrom, runSearch, foreignNames, SORTS } from './search.js?v=32add6a5efbb';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=32add6a5efbb';
-import { LANGS, WELCOME } from './strings.js?v=32add6a5efbb';
-import { appendCards, cardItem } from './render.js?v=32add6a5efbb';
-import { openDetail, closeDetail } from './detail.js?v=32add6a5efbb';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=32add6a5efbb';
-import { findSimilar } from './similar.js?v=32add6a5efbb';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=32add6a5efbb';
-import { createIdleTimer } from './kiosk.js?v=32add6a5efbb';
-import { createListScroller } from './listscroll.js?v=32add6a5efbb';
-import { hydrateIcons } from './icons.js?v=32add6a5efbb';
+import { CONFIG } from './config.js?v=a849769b0507';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=a849769b0507';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=a849769b0507';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=a849769b0507';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=a849769b0507';
+import { LANGS, WELCOME } from './strings.js?v=a849769b0507';
+import { appendCards, cardItem } from './render.js?v=a849769b0507';
+import { openDetail, closeDetail } from './detail.js?v=a849769b0507';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=a849769b0507';
+import { createSuggest } from './suggestview.js?v=a849769b0507';
+import { findSimilar } from './similar.js?v=a849769b0507';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=a849769b0507';
+import { createIdleTimer } from './kiosk.js?v=a849769b0507';
+import { createListScroller } from './listscroll.js?v=a849769b0507';
+import { hydrateIcons } from './icons.js?v=a849769b0507';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -59,23 +60,27 @@ const els = {
   multiCategory: $('[data-action="multi-category"]'),
 };
 
-const emptyFilters = () => ({ query: '', categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, multiCategory: false, sort: 'new' });
+const emptyFilters = () => ({ query: '', pick: null, categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, multiCategory: false, sort: 'new' });
 const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
 
 let data = null;
 let current = { results: [], facets: null };
 const list = createListScroller({ main: $('.main'), sentinel: els.sentinel, onNearEnd: () => renderMore() });
 let rendered = 0;
+let suggests = []; // 検索欄の下の候補（探す画面・一覧の画面）
 let lastCheck = 0;
 let checking = null;
 
 
 function setData(payload) {
+  const items = prepareItems(payload);
+  const models = buildModelIndex(payload.aliases);
   data = {
     payload,
-    items: prepareItems(payload),
+    items,
     aliasTable: buildAliasTable(payload.aliases),
-    models: buildModelIndex(payload.aliases),
+    models,
+    stockModels: stockModels(items, models),
     ranks: Array.isArray(payload.ranks) ? payload.ranks : DEFAULT_RANKS,
     hasCategory: payload.fields.includes('category'),
     stock: new Map(),
@@ -192,7 +197,7 @@ async function checkApp({ now = false } = {}) {
 
 function update({ keepScroll = false } = {}) {
   if (!data) return;
-  current = runSearch(data.items, state, data.aliasTable, data.ranks);
+  current = runSearch(data.items, state, data.aliasTable, data.ranks, data.stockModels);
   els.results.replaceChildren();
   rendered = 0;
   renderMore();
@@ -389,22 +394,26 @@ function enterApp(lang) {
   els.welcome.hidden = true;
   els.app.hidden = true;
   els.homeQ.value = '';
+  els.home.classList.remove('is-raised');
   els.home.hidden = false;
   list.toTop();
   if (KIOSK) idle.start();
 }
 
-function showResults(query) {
+function showResults(query, pick = null) {
+  suggests.forEach((s) => s.close());
   els.homeQ.blur();
   els.home.hidden = true;
   els.app.hidden = false;
   els.q.value = query;
   state.query = query;
+  state.pick = pick;
   toggleClear();
   update();
 }
 
 function backToWelcome() {
+  suggests.forEach((s) => s.close());
   if (els.sheet.open) els.sheet.close();
   closeDetail(els.detail);
   closeQuiz(els.quiz);
@@ -447,10 +456,17 @@ async function manualRefresh() {
 function wire() {
   let composing = false;
   let timer = null;
+  const find = (query) => (data ? suggestModels(data.items, { ...state, query }, data.aliasTable, data.stockModels) : []);
+  const pickOnList = (query, pick) => { clearTimeout(timer); els.q.blur(); els.q.value = query; state.query = query; state.pick = pick; toggleClear(); update(); };
+  const suggest = createSuggest({ input: els.q, find, onPick: pickOnList });
+  const homeSuggest = createSuggest({ input: els.homeQ, find, onPick: showResults });
+  suggests = [suggest, homeSuggest];
+  els.homeQ.addEventListener('focus', () => { if (matchMedia('(any-pointer: coarse)').matches) els.home.classList.add('is-raised'); });
+
   const onQuery = () => {
     toggleClear();
     clearTimeout(timer);
-    timer = setTimeout(() => { state.query = els.q.value.slice(0, 100); update(); }, 150);
+    timer = setTimeout(() => { state.query = els.q.value.slice(0, 100); state.pick = null; update(); }, 150);
   };
   els.q.addEventListener('compositionstart', () => { composing = true; });
   els.q.addEventListener('compositionend', () => { composing = false; onQuery(); });
@@ -463,7 +479,7 @@ function wire() {
   els.quiz.querySelector('[data-quiz-close]').addEventListener('click', () => closeQuiz(els.quiz));
   els.quiz.addEventListener('click', (e) => { if (e.target === els.quiz) closeQuiz(els.quiz); });
   $$('[data-action="to-welcome"]').forEach((b) => b.addEventListener('click', backToWelcome));
-  els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); els.q.focus(); });
+  els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); suggest.close(); els.q.focus(); });
 
   els.sort.addEventListener('change', () => { state.sort = SORTS.includes(els.sort.value) ? els.sort.value : 'new'; update(); });
   $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));

@@ -45,17 +45,28 @@ export function buildAliasTable(aliasRows) {
   return { exact, partial };
 }
 
-export function expandQuery(query, table) {
+const MAX_NAME_WORDS = 5;
+
+export function expandQuery(query, table, stock = null) {
   const tokens = tokenize(query);
   const groups = [];
+  const lookup = (key) => {
+    const names = table.exact.get(key);
+    if (!stock) return names && unique([key, ...names]);
+    const whole = stock.models.filter((m) => m.matchKeys.includes(key));
+    const rows = whole.some(stock.has) ? unique([...whole, ...stock.continuing(key)]) : stock.startingWith(key);
+    if (!names) return rows.length ? [key, ...rows] : null;
+    if (!whole.length) return unique([key, ...names]); // シリーズ名だけ（IXUS・Rebel）は、文字のならびで広げる
+    const inRows = new Set(whole.flatMap((m) => m.names.map((n) => n.key)));
+    return unique([key, ...names.filter((n) => !inRows.has(n)), ...(rows.length ? rows : whole)]);
+  };
   let i = 0;
   while (i < tokens.length) {
     let used = 0;
-    for (let len = Math.min(4, tokens.length - i); len >= 2; len--) {
-      const joined = tokens.slice(i, i + len).join('');
-      const names = table.exact.get(joined);
-      if (names) {
-        groups.push(unique([joined, ...names]));
+    for (let len = Math.min(MAX_NAME_WORDS, tokens.length - i); len >= 2; len--) {
+      const found = lookup(tokens.slice(i, i + len).join(''));
+      if (found) {
+        groups.push(found);
         used = len;
         break;
       }
@@ -66,9 +77,9 @@ export function expandQuery(query, table) {
     }
     const token = tokens[i];
     const alts = [token];
-    const names = table.exact.get(token);
-    if (names) {
-      alts.push(...names);
+    const found = lookup(token);
+    if (found) {
+      alts.push(...found);
     } else {
       let replaced = token;
       for (const [alias, canon] of table.partial) {
@@ -86,6 +97,8 @@ const WORD_SPLIT_RE = /[\s+＋\/／()（）\[\]［］【】「」『』、,，]+
 
 const BRACKETED_RE = /[(\[【「『][^)\]】」』]*[)\]】」』]/g;
 
+const FOCAL_RE = /^\d+(\.\d+)?(-\d|mm)/i;
+
 const SCRIPT_BOUNDARY_RE = /(?<=[A-Za-z0-9])(?=[^\x00-\x7f])|(?<=[^\x00-\x7f])(?=[A-Za-z0-9])/g;
 
 export function wordSpans(text) {
@@ -102,7 +115,7 @@ export function wordSpans(text) {
   for (const word of words) {
     const key = normalize(word);
     if (!key) continue;
-    if (lastEnd >= 0) nextWord.set(lastEnd, key);
+    if (lastEnd >= 0 && !FOCAL_RE.test(word)) nextWord.set(lastEnd, key);
     starts.add(concat.length);
     concat += key;
     ends.add(concat.length);
@@ -142,11 +155,23 @@ export function buildModelIndex(aliasRows) {
     const matchKeys = names.map((n) => n.key);
     for (const n of names) {
       const words = n.display.normalize('NFKC').split(/\s+/);
-      if (words.length >= 3) matchKeys.push(normalize(words.slice(1).join(' ')));
+      const rest = normalize(words.slice(1).join(' '));
+      if (words.length >= 3) matchKeys.push(rest);
+      n.brandLength = normalize(words[0]).length;
+      n.oneWord = words.length === 1;
+      n.short = words.length >= 3 || (/[a-z]/.test(rest) && /\d/.test(rest)) ? rest : '';
     }
     models.push({ names, matchKeys: unique(matchKeys) });
   }
   return models;
+}
+
+export function nameStartsWith(name, key) {
+  if (name.key.startsWith(key)) {
+    const rest = key.slice(name.brandLength);
+    if (name.oneWord ? key.length >= 3 : rest.length >= 2 || /\d/.test(rest)) return true;
+  }
+  return name.short.startsWith(key) && key.length >= (/\d/.test(key) ? 3 : 2);
 }
 
 function unique(list) {

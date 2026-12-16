@@ -1,4 +1,4 @@
-import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=32add6a5efbb';
+import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=a849769b0507';
 
 let current = 'ja';
 

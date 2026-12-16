@@ -1,5 +1,6 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=32add6a5efbb';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=32add6a5efbb';
+import { normalize, expandQuery, nameStartsWith, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=a849769b0507';
+import { modelNameOf, nameForms, matchRank, isVariantOf } from './modelname.js?v=a849769b0507';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=a849769b0507';
 
 export const OTHER_MAKER = 'その他';
 
@@ -78,7 +79,7 @@ export function matchesFilters(it, state) {
 }
 
 function matchesQuery(item, groups) {
-  return groups.every((alts) => alts.some((a) => item.index.includes(a)));
+  return groups.every((alts) => alts.some((a) => (typeof a === 'string' ? item.index.includes(a) : item.models.includes(a))));
 }
 
 export function pickFrom(selected, value, multi) {
@@ -92,9 +93,9 @@ export function pickFrom(selected, value, multi) {
   if (!wasOnlyOne) selected.add(value);
 }
 
-export function runSearch(items, state, aliasTable, ranks = RANK_ORDER) {
-  const groups = expandQuery(state.query, aliasTable);
-  const hit = groups.length ? items.filter((it) => matchesQuery(it, groups)) : items;
+export function runSearch(items, state, aliasTable, ranks = RANK_ORDER, stock = null) {
+  const groups = expandQuery(state.query, aliasTable, stock);
+  const hit = pickedItems(items, state, aliasTable, stock) ?? (groups.length ? typedItems(items, state.query, groups, aliasTable, stock) : items);
 
   const okPrice = (it) => inBand(it.price, state.price);
   const okRank = (it) => state.ranks.size === 0 || state.ranks.has(it.rank);
@@ -151,28 +152,145 @@ function nullLast(a, b, cmp) {
   return cmp(a, b);
 }
 
-function modelOf(item, models) {
-  if (item.modelRow !== undefined) return item.modelRow;
+function modelsOf(item, models) {
+  if (item.models) return item.models;
   item.nameSpans = wordSpans(item.name);
-  let best = null;
-  let bestLength = 0;
+  const found = [];
   for (const model of models) {
-    for (const key of model.matchKeys) {
-      if (key.length > bestLength && hasModelAt(item.nameSpans, key)) {
-        best = model;
-        bestLength = key.length;
-      }
-    }
+    const keys = model.matchKeys.filter((key) => hasModelAt(item.nameSpans, key));
+    if (keys.length) found.push([keys.reduce((a, b) => (b.length > a.length ? b : a)), model]);
   }
-  item.modelRow = best;
-  return best;
+  found.sort((a, b) => b[0].length - a[0].length);
+  item.models = found.filter(([key], i) => !found.slice(0, i).some(([longer]) => longer.includes(key))).map(([, model]) => model);
+  return item.models;
+}
+
+export function stockModels(items, models) {
+  const inStock = new Set(items.flatMap((it) => modelsOf(it, models)));
+  const rows = models.filter((m) => inStock.has(m));
+  const entries = rows.map((model) => ({
+    id: `row:${model.names.map((n) => n.key).join('|')}`,
+    names: model.names.map((n, i) => ({ ...n, forms: nameForms(n.display), foreign: i > 0 })),
+    makerKeys: new Set(),
+  }));
+  const entryOfRow = new Map(rows.map((m, i) => [m, entries[i]]));
+  const derived = new Map();
+  const makerKeys = new Set(items.map((it) => normalize(it.maker)));
+  for (const it of items) {
+    if (it.models.length || it.category === OTHER_CATEGORY) {
+      it.entries = it.models.map((m) => entryOfRow.get(m));
+      it.entries.forEach((e) => e.makerKeys.add(normalize(it.maker)));
+      continue;
+    }
+    const found = modelNameOf(it.name, makerKeys, it.category === 'lens');
+    it.entries = [];
+    if (!found) continue;
+    const makerKey = normalize(it.maker);
+    const id = `name:${makerKey}|${found.key}`;
+    if (!derived.has(id)) derived.set(id, { id, makerKeys: new Set([makerKey]), maker: it.maker, spellings: new Map(), codes: new Set() });
+    const entry = derived.get(id);
+    entry.spellings.set(found.display, (entry.spellings.get(found.display) ?? 0) + 1);
+    found.codes.forEach((c) => entry.codes.add(c));
+    it.entries.push(entry);
+  }
+  for (const entry of derived.values()) {
+    const display = [...entry.spellings].sort((a, b) => b[1] - a[1])[0][0];
+    const forms = [...entry.spellings.keys(), ...entry.codes].flatMap(nameForms);
+    entry.names = [{ display, key: normalize(display), forms, foreign: false }];
+    entries.push(entry);
+  }
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return {
+    models,
+    entries,
+    has: (model) => inStock.has(model),
+    entry: (id) => byId.get(id) ?? null,
+    startingWith(key) {
+      const found = rows.filter((m) => m.names.slice(1).some((n) => nameStartsWith(n, key)));
+      const isOther = (it) => hasWordAt(it.nameSpans, key, true) && !it.models.some((m) => found.includes(m));
+      return found.length && /\d/.test(key) && items.some(isOther) ? [] : found;
+    },
+    continuing: (key) => rows.filter((m) => m.names.slice(1).some((n) => n.key.length > key.length && n.key.startsWith(key) && n.spans.ends.has(key.length))),
+  };
+}
+
+const splitWords = (query) => query.trim().split(/\s+/).filter((w) => normalize(w));
+
+function pickedItems(items, { query, pick }, aliasTable, stock) {
+  const entry = pick && pick.query === query ? stock?.entry(pick.id) : null;
+  if (!entry) return null;
+  const groups = expandQuery(pick.before, aliasTable, stock);
+  return items.filter((it) => it.entries.includes(entry) && matchesQuery(it, groups));
+}
+
+function typedItems(items, query, groups, aliasTable, stock) {
+  const words = stock ? splitWords(query) : [];
+  for (let i = 0; i < words.length; i++) {
+    const key = normalize(words.slice(i).join(' '));
+    const found = new Set(stock.entries.filter((e) => e.names.some((n) => isVariantOf(n.forms, key))));
+    if (!found.size) continue;
+    const before = expandQuery(words.slice(0, i).join(' '), aliasTable, stock);
+    return items.filter((it) => matchesQuery(it, groups) || (it.entries.some((e) => found.has(e)) && matchesQuery(it, before)));
+  }
+  return items.filter((it) => matchesQuery(it, groups));
+}
+
+function foreignRank(name, key, isSeries) {
+  const rank = matchRank(name.forms, key);
+  if (nameStartsWith(name, key) || (isSeries && (name.key.startsWith(key) || name.short.startsWith(key)))) return rank >= 0 ? rank : 4;
+  return rank >= 3 && /[a-z]/.test(key) ? rank : -1;
+}
+
+export function suggestModels(items, state, aliasTable, stock, limit = Infinity) {
+  const words = splitWords(state.query);
+  const pool = items.filter((it) => it.entries.length && matchesFilters(it, state));
+  for (let i = 0; i < words.length; i++) {
+    const before = words.slice(0, i).join(' ');
+    const key = normalize(words.slice(i).join(' '));
+    const isSeries = aliasTable.exact.has(key); // シリーズ名（IXUS・Rebel）なら、1語だけでも出す
+    const maker = normalize(before);
+    const makerNames = new Set([maker, ...(aliasTable.exact.get(maker) ?? [])]); // 前に打ったメーカー名（ライカ → leica）
+    const found = [];
+    for (const entry of stock.entries) {
+      let best = null;
+      for (const name of entry.names) {
+        const rank = name.foreign ? foreignRank(name, key, isSeries) : matchRank(name.forms, key);
+        if (rank >= 0 && (!best || rank < best.rank)) best = { entry, name, rank };
+      }
+      if (key.length === 1 && [...entry.makerKeys].some((m) => makerNames.has(m))) {
+        const rank = matchRank(entry.names[0].forms, key, 1);
+        if (rank >= 0 && rank <= 2) best = { entry, name: entry.names[0], rank };
+      }
+      if (best) found.push(best);
+    }
+    if (!found.length) continue;
+    const groups = expandQuery(before, aliasTable, stock);
+    const counts = new Map();
+    for (const it of pool) if (matchesQuery(it, groups)) for (const e of it.entries) counts.set(e, (counts.get(e) ?? 0) + 1);
+    return found
+      .filter((f) => counts.has(f.entry))
+      .sort((a, b) => a.rank - b.rank || collator.compare(a.name.key, b.name.key))
+      .slice(0, limit)
+      .map(({ entry, name }) => {
+        const query = [...words.slice(0, i).filter((w) => !name.key.includes(normalize(w))), name.display].join(' ');
+        return {
+          query,
+          name: name.display,
+          local: entry.maker ?? (name.foreign ? entry.names[0] : entry.names[1]).display,
+          count: counts.get(entry),
+          pick: { id: entry.id, query, before },
+        };
+      });
+  }
+  return [];
 }
 
 export function foreignNames(item, groups, models) {
   const typed = groups.map((g) => g[0]).filter((k) => k.length >= 2 && /[a-z]/.test(k) && !item.index.includes(k));
   if (!typed.length || !models?.length) return null;
-  const model = modelOf(item, models);
-  if (!model) return null;
-  const hits = model.names.filter((n) => !hasWordAt(item.nameSpans, n.key, true) && typed.some((k) => hasWordAt(n.spans, k, false)));
-  return hits.length ? hits.map((n) => n.display) : null;
+  for (const model of modelsOf(item, models)) {
+    const hits = model.names.filter((n) => !hasWordAt(item.nameSpans, n.key, true) && typed.some((k) => hasWordAt(n.spans, k, false)));
+    if (hits.length) return hits.map((n) => n.display);
+  }
+  return null;
 }
