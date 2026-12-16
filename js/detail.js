@@ -1,8 +1,8 @@
-import { t, getLang } from './i18n.js?v=7d04a0f89713';
-import { createCard, appendCards } from './render.js?v=7d04a0f89713';
-import { locateItem } from './location.js?v=7d04a0f89713';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=7d04a0f89713';
-import { findNearby } from './similar.js?v=7d04a0f89713';
+import { t, getLang } from './i18n.js?v=32add6a5efbb';
+import { createCard, appendCards } from './render.js?v=32add6a5efbb';
+import { locateItem } from './location.js?v=32add6a5efbb';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=32add6a5efbb';
+import { findNearby } from './similar.js?v=32add6a5efbb';
 
 export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const title = dialog.querySelector('[data-detail-title]');

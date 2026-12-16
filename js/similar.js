@@ -1,5 +1,5 @@
-import { expandQuery, normalize } from './normalize.js?v=7d04a0f89713';
-import { matchesFilters } from './search.js?v=7d04a0f89713';
+import { expandQuery, normalize } from './normalize.js?v=32add6a5efbb';
+import { matchesFilters } from './search.js?v=32add6a5efbb';
 
 const LIMIT = 8;
 const COMMON_SHARE = 0.02;
@@ -253,13 +253,15 @@ export const NEARBY_LIMIT = 12;
 const SAME_MAKER_PRICE = 0.3; // 同じメーカーなら値段 ±30％まで
 const ANY_MAKER_PRICE = 0.2; // ほかのメーカーは ±20％まで
 
+const kindOf = (item) => (item.category === 'ml' ? 'dslr' : item.category || '');
+
 export function findNearby(items, item, limit = NEARBY_LIMIT) {
-  const category = item.category || '';
+  const category = kindOf(item);
   const lens = category === 'lens' ? parseLens(item.name) : null;
   const models = lens ? [] : modelsOf(item);
   const scored = [];
   for (const it of items) {
-    if (it === item || (it.category || '') !== category) continue;
+    if (it === item || kindOf(it) !== category) continue;
     const s = lens ? lensScore(lens, it) : cameraScore(item, models, it);
     if (s < Infinity) scored.push([s, it]);
   }

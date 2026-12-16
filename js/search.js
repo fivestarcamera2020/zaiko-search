@@ -1,9 +1,9 @@
-import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=7d04a0f89713';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=7d04a0f89713';
+import { normalize, expandQuery, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=32add6a5efbb';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=32add6a5efbb';
 
 export const OTHER_MAKER = 'その他';
 
-export const CATEGORY_IDS = ['cdigi', 'cfilm', 'dslr', 'fslr', 'rf', 'mf', 'lens', 'other'];
+export const CATEGORY_IDS = ['cdigi', 'cfilm', 'dslr', 'ml', 'fslr', 'rf', 'mf', 'lens', 'other'];
 const OTHER_CATEGORY = 'other';
 
 export const PRICE_BANDS = [

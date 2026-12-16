@@ -64,7 +64,7 @@ export function isZoomCompact(name) {
 }
 
 export function stylesOf(item) {
-  if (item.category === 'dslr') return ['clean'];
+  if (item.category === 'dslr' || item.category === 'ml') return ['clean'];
   if (FILM.includes(item.category)) return ['film'];
   if (item.category !== 'cdigi') return [];
   const { name } = item;

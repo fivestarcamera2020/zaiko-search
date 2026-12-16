@@ -1,7 +1,7 @@
 
 export const B1_ZONES = ['new', 'p50', 'p30', 'p20', 'flat20', 'u20', 'film'];
 
-const FLOOR2 = new Set(['dslr', 'fslr', 'rf', 'mf', 'lens', 'other']);
+const FLOOR2 = new Set(['dslr', 'ml', 'fslr', 'rf', 'mf', 'lens', 'other']);
 
 const FLAT_PRICE = 20000;
 
