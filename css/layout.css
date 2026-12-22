@@ -50,6 +50,10 @@ body::before {
     radial-gradient(60% 50% at 20% 15%, rgba(0, 113, 227, 0.10), transparent 70%),
     radial-gradient(50% 45% at 85% 85%, rgba(88, 86, 214, 0.10), transparent 70%);
 }
+.welcome-title { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 30px; font-weight: 800; line-height: 1.2; }
+.welcome-title-sub { font-size: var(--fs-name); font-weight: 600; color: var(--text-2); }
+@media (min-width: 700px) { .welcome-title { font-size: 44px; } .welcome-title-sub { font-size: var(--fs-title); } }
+@media (min-width: 700px) and (max-height: 900px) { .welcome-title { font-size: 36px; } .welcome-title-sub { font-size: var(--fs-name); } }
 .welcome-shop { margin: 0; text-align: center; font-size: var(--fs-title); font-weight: 600; color: var(--text-2); }
 
 .home { position: relative; }

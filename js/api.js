@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=a849769b0507';
+import { CONFIG } from './config.js?v=048ebbe377b2';
 
 async function getJson(url) {
   const controller = new AbortController();

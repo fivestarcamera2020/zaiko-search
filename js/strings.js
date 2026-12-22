@@ -4,12 +4,12 @@ export const LANGS = ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant', 'fr'];
 export const LOCALES = { ja: 'ja-JP', en: 'en-US', ko: 'ko-KR', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', fr: 'fr-FR' };
 
 export const WELCOME = [
-  { lang: 'ja', greet: 'いらっしゃいませ', name: '日本語' },
-  { lang: 'en', greet: 'Welcome', name: 'English' },
-  { lang: 'ko', greet: '어서 오세요', name: '한국어' },
-  { lang: 'zh-Hans', greet: '欢迎光临', name: '简体中文' },
-  { lang: 'zh-Hant', greet: '歡迎光臨', name: '繁體中文' },
-  { lang: 'fr', greet: 'Bienvenue', name: 'Français' },
+  { lang: 'ja', greet: 'いらっしゃいませ', tap: 'タップして在庫をお探しください', name: '日本語' },
+  { lang: 'en', greet: 'Welcome', tap: 'Tap to search our stock', name: 'English' },
+  { lang: 'ko', greet: '어서 오세요', tap: '눌러서 재고를 검색하세요', name: '한국어' },
+  { lang: 'zh-Hans', greet: '欢迎光临', tap: '点击查询店内库存', name: '简体中文' },
+  { lang: 'zh-Hant', greet: '歡迎光臨', tap: '點擊查詢店內庫存', name: '繁體中文' },
+  { lang: 'fr', greet: 'Bienvenue', tap: 'Touchez pour voir notre stock', name: 'Français' },
 ];
 
 export const STRINGS = {

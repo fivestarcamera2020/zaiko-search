@@ -1,18 +1,18 @@
-import { CONFIG } from './config.js?v=a849769b0507';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=a849769b0507';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=a849769b0507';
-import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=a849769b0507';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=a849769b0507';
-import { LANGS, WELCOME } from './strings.js?v=a849769b0507';
-import { appendCards, cardItem } from './render.js?v=a849769b0507';
-import { openDetail, closeDetail } from './detail.js?v=a849769b0507';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=a849769b0507';
-import { createSuggest } from './suggestview.js?v=a849769b0507';
-import { findSimilar } from './similar.js?v=a849769b0507';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=a849769b0507';
-import { createIdleTimer } from './kiosk.js?v=a849769b0507';
-import { createListScroller } from './listscroll.js?v=a849769b0507';
-import { hydrateIcons } from './icons.js?v=a849769b0507';
+import { CONFIG } from './config.js?v=048ebbe377b2';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=048ebbe377b2';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=048ebbe377b2';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=048ebbe377b2';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=048ebbe377b2';
+import { LANGS, WELCOME, STRINGS } from './strings.js?v=048ebbe377b2';
+import { appendCards, cardItem } from './render.js?v=048ebbe377b2';
+import { openDetail, closeDetail } from './detail.js?v=048ebbe377b2';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=048ebbe377b2';
+import { createSuggest } from './suggestview.js?v=048ebbe377b2';
+import { findSimilar } from './similar.js?v=048ebbe377b2';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=048ebbe377b2';
+import { createIdleTimer } from './kiosk.js?v=048ebbe377b2';
+import { createListScroller } from './listscroll.js?v=048ebbe377b2';
+import { hydrateIcons } from './icons.js?v=048ebbe377b2';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -371,19 +371,26 @@ const idle = createIdleTimer({
 });
 
 function buildWelcome() {
+  document.querySelectorAll('[data-welcome-title]').forEach((n) => { n.textContent = STRINGS[n.dataset.welcomeTitle].appTitle; });
   els.welcomeList.replaceChildren(...WELCOME.map((w) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'welcome-btn glass';
     b.lang = w.lang;
     b.dataset.lang = w.lang;
+    const text = document.createElement('span');
+    text.className = 'welcome-text';
     const greet = document.createElement('span');
     greet.className = 'welcome-greet';
     greet.textContent = w.greet;
+    const tap = document.createElement('span');
+    tap.className = 'welcome-tap';
+    tap.textContent = w.tap;
+    text.append(greet, tap);
     const name = document.createElement('span');
     name.className = 'welcome-lang';
     name.textContent = w.name;
-    b.append(greet, name);
+    b.append(text, name);
     b.addEventListener('click', () => enterApp(w.lang));
     return b;
   }));
