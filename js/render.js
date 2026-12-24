@@ -1,8 +1,8 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=ad43570712f2';
-import { OTHER_MAKER } from './search.js?v=ad43570712f2';
-import { rankBadge } from './rankbadge.js?v=ad43570712f2';
-import { icon } from './icons.js?v=ad43570712f2';
-import { photoSrc, photoSrcSet } from './photo.js?v=ad43570712f2';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=a70525748166';
+import { OTHER_MAKER } from './search.js?v=a70525748166';
+import { rankBadge } from './rankbadge.js?v=a70525748166';
+import { icon } from './icons.js?v=a70525748166';
+import { photoSrc, photoSrcSet } from './photo.js?v=a70525748166';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
