@@ -1,8 +1,8 @@
-import { t, getLang } from './i18n.js?v=048ebbe377b2';
-import { createCard, appendCards } from './render.js?v=048ebbe377b2';
-import { locateItem } from './location.js?v=048ebbe377b2';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=048ebbe377b2';
-import { findNearby } from './similar.js?v=048ebbe377b2';
+import { t, getLang } from './i18n.js?v=ad43570712f2';
+import { createCard, appendCards } from './render.js?v=ad43570712f2';
+import { locateItem } from './location.js?v=ad43570712f2';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=ad43570712f2';
+import { findNearby } from './similar.js?v=ad43570712f2';
 
 export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const title = dialog.querySelector('[data-detail-title]');
@@ -14,6 +14,7 @@ export function openDetail(dialog, item, { items, foreignFor = () => null }) {
   const card = createCard(item, foreign, { tappable: false, photoSizes: '(max-width: 640px) 92vw, 380px' });
   card.classList.add('detail-card');
   body.append(card);
+  if (item.sample) body.append(el('p', 'detail-sample', t('sampleDetail')));
 
   const where = section('whereTitle');
   const loc = locateItem(item);

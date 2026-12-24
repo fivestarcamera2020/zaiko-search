@@ -1,8 +1,8 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=048ebbe377b2';
-import { OTHER_MAKER } from './search.js?v=048ebbe377b2';
-import { rankBadge } from './rankbadge.js?v=048ebbe377b2';
-import { icon } from './icons.js?v=048ebbe377b2';
-import { photoSrc, photoSrcSet } from './photo.js?v=048ebbe377b2';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=ad43570712f2';
+import { OTHER_MAKER } from './search.js?v=ad43570712f2';
+import { rankBadge } from './rankbadge.js?v=ad43570712f2';
+import { icon } from './icons.js?v=ad43570712f2';
+import { photoSrc, photoSrcSet } from './photo.js?v=ad43570712f2';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -15,9 +15,12 @@ export const cardItem = new WeakMap();
 
 const CARD_PHOTO_SIZES = '(max-width: 560px) 92vw, 320px';
 
-function photoFrame(url, sizes) {
+function photoFrame(item, sizes) {
+  const sample = item.image ? null : item.sample;
+  const url = sample ? sample.url : item.image;
   const frame = el('div', 'card-photo');
   const none = () => {
+    frame.classList.remove('is-sample');
     frame.classList.add('is-none');
     frame.replaceChildren(icon('camera', 'card-photo-icon'), el('span', '', t('noPhoto')));
   };
@@ -36,6 +39,10 @@ function photoFrame(url, sizes) {
   img.srcset = photoSrcSet(url, [320, 640, 960]);
   img.src = src;
   frame.append(img);
+  if (sample) {
+    frame.classList.add('is-sample');
+    frame.append(el('span', 'sample-mark', t('sampleMark')), el('span', 'sample-note', t(sample.otherColor ? 'sampleColor' : 'sampleSame')));
+  }
   return frame;
 }
 
@@ -50,7 +57,7 @@ export function createCard(item, foreign = null, { tappable = true, photoSizes =
 
   if (item.image !== null) {
     card.classList.add('has-photo');
-    card.append(photoFrame(item.image, photoSizes));
+    card.append(photoFrame(item, photoSizes));
   }
 
   const body = el('div', 'card-body');

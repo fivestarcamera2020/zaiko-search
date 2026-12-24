@@ -1,18 +1,19 @@
-import { CONFIG } from './config.js?v=048ebbe377b2';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=048ebbe377b2';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=048ebbe377b2';
-import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=048ebbe377b2';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=048ebbe377b2';
-import { LANGS, WELCOME, STRINGS } from './strings.js?v=048ebbe377b2';
-import { appendCards, cardItem } from './render.js?v=048ebbe377b2';
-import { openDetail, closeDetail } from './detail.js?v=048ebbe377b2';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=048ebbe377b2';
-import { createSuggest } from './suggestview.js?v=048ebbe377b2';
-import { findSimilar } from './similar.js?v=048ebbe377b2';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=048ebbe377b2';
-import { createIdleTimer } from './kiosk.js?v=048ebbe377b2';
-import { createListScroller } from './listscroll.js?v=048ebbe377b2';
-import { hydrateIcons } from './icons.js?v=048ebbe377b2';
+import { CONFIG } from './config.js?v=ad43570712f2';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=ad43570712f2';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=ad43570712f2';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=ad43570712f2';
+import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=ad43570712f2';
+import { LANGS, WELCOME, STRINGS } from './strings.js?v=ad43570712f2';
+import { attachSamples } from './samplephoto.js?v=ad43570712f2';
+import { appendCards, cardItem } from './render.js?v=ad43570712f2';
+import { openDetail, closeDetail } from './detail.js?v=ad43570712f2';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=ad43570712f2';
+import { createSuggest } from './suggestview.js?v=ad43570712f2';
+import { findSimilar } from './similar.js?v=ad43570712f2';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=ad43570712f2';
+import { createIdleTimer } from './kiosk.js?v=ad43570712f2';
+import { createListScroller } from './listscroll.js?v=ad43570712f2';
+import { hydrateIcons } from './icons.js?v=ad43570712f2';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -75,12 +76,14 @@ let checking = null;
 function setData(payload) {
   const items = prepareItems(payload);
   const models = buildModelIndex(payload.aliases);
+  const inStock = stockModels(items, models);
+  attachSamples(items); // stockModels が付けた機種を使う
   data = {
     payload,
     items,
     aliasTable: buildAliasTable(payload.aliases),
     models,
-    stockModels: stockModels(items, models),
+    stockModels: inStock,
     ranks: Array.isArray(payload.ranks) ? payload.ranks : DEFAULT_RANKS,
     hasCategory: payload.fields.includes('category'),
     stock: new Map(),
