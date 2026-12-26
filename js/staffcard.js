@@ -1,23 +1,26 @@
-import { t, tIn, getLang, formatYen } from './i18n.js?v=a4ca37d1a31d';
-import { locateItem } from './location.js?v=a4ca37d1a31d';
-import { OTHER_MAKER } from './search.js?v=a4ca37d1a31d';
-import { photoFrame, setName } from './render.js?v=a4ca37d1a31d';
-import { rankTag } from './rankbadge.js?v=a4ca37d1a31d';
-import { createQr } from './qr.js?v=a4ca37d1a31d';
-import { onLongPress } from './longpress.js?v=a4ca37d1a31d';
+import { t, tIn, getLang, formatYen } from './i18n.js?v=f9f4d0d354db';
+import { locateItem } from './location.js?v=f9f4d0d354db';
+import { OTHER_MAKER } from './search.js?v=f9f4d0d354db';
+import { photoFrame, setName } from './render.js?v=f9f4d0d354db';
+import { rankTag } from './rankbadge.js?v=f9f4d0d354db';
+import { createQr } from './qr.js?v=f9f4d0d354db';
+import { onLongPress } from './longpress.js?v=f9f4d0d354db';
 
 const QR_SECONDS = 30; // 店員が読んで商品を取りに行ったあと、お客様の前に出たままにしない
 
-const links = new WeakMap(); // 窓 → 今出している商品のページのアドレス（見出しは使い回すので、長押しの仕掛けは1回だけ付ける）
-
+const HOLD_WORD = { ja: 'スタッフ', en: 'staff', ko: '직원', 'zh-Hans': '店员', 'zh-Hant': '店員', fr: 'personnel' };
 const LANG_JA = { en: '英語', ko: '韓国語', 'zh-Hans': '中国語（簡体字）', 'zh-Hant': '中国語（繁体字）', fr: 'フランス語' };
 
 export function staffCardData(item, lang) {
   const local = item.names?.[lang];
+  const heading = tIn(lang, 'staffShowTitle');
+  const at = heading.indexOf(HOLD_WORD[lang]);
+  const end = at + HOLD_WORD[lang].length;
   const type = tIn('ja', 'categories')[item.category] ?? '';
   const maker = item.maker === OTHER_MAKER ? tIn('ja', 'makerOther') : item.maker;
   return {
-    heading: tIn(lang, 'staffShowTitle'),
+    heading,
+    headingParts: [heading.slice(0, at), heading.slice(at, end), heading.slice(end)], // 真ん中が長押しに反応する言葉
     note: LANG_JA[lang] ? `お客様がこちらの商品をお探しです（お客様の言語：${LANG_JA[lang]}）` : '',
     name: item.name,
     subName: lang !== 'ja' && local && local !== item.name ? local : '',
@@ -40,15 +43,12 @@ function whereJa(item) {
 
 export function openStaffCard(dialog, item, { link = '' } = {}) {
   const lang = getLang();
-  const title = dialog.querySelector('[data-staff-title]');
   const body = dialog.querySelector('[data-staff-body]');
-  title.textContent = tIn(lang, 'staffShowTitle');
   body.replaceChildren(...staffParts(item, lang));
-  if (!links.has(dialog)) {
-    title.classList.add('is-holdable');
-    onLongPress(title, () => { if (links.get(dialog)) showQr(body, links.get(dialog)); });
-  }
-  links.set(dialog, link);
+  const [before, word, after] = staffCardData(item, lang).headingParts;
+  const hold = el('span', 'staff-hold', word);
+  if (link) onLongPress(hold, () => showQr(body, link));
+  dialog.querySelector('[data-staff-title]').replaceChildren(before, hold, after);
 
   if (!dialog.open) dialog.showModal();
   body.scrollTop = 0;

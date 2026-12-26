@@ -1,24 +1,24 @@
-import { CONFIG } from './config.js?v=a4ca37d1a31d';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=a4ca37d1a31d';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=a4ca37d1a31d';
-import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=a4ca37d1a31d';
-import { setLang, getLang, t, rankText, formatDateTime, applyTranslations } from './i18n.js?v=a4ca37d1a31d';
-import { LANGS, WELCOME, STRINGS } from './strings.js?v=a4ca37d1a31d';
-import { attachSamples } from './samplephoto.js?v=a4ca37d1a31d';
-import { appendCards, cardItem, setPhotoSizes } from './render.js?v=a4ca37d1a31d';
-import { rankBadge } from './rankbadge.js?v=a4ca37d1a31d';
-import { defaultView, hasConditions } from './viewrules.js?v=a4ca37d1a31d';
-import { openDetail, closeDetail } from './detail.js?v=a4ca37d1a31d';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=a4ca37d1a31d';
-import { openStaffCard, closeStaffCard } from './staffcard.js?v=a4ca37d1a31d';
-import { createItemPage } from './itempage.js?v=a4ca37d1a31d';
-import { itemLink, readItemLink } from './itemlink.js?v=a4ca37d1a31d';
-import { createSuggest } from './suggestview.js?v=a4ca37d1a31d';
-import { findSimilar } from './similar.js?v=a4ca37d1a31d';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=a4ca37d1a31d';
-import { createIdleTimer } from './kiosk.js?v=a4ca37d1a31d';
-import { createListScroller } from './listscroll.js?v=a4ca37d1a31d';
-import { hydrateIcons, icon } from './icons.js?v=a4ca37d1a31d';
+import { CONFIG } from './config.js?v=f9f4d0d354db';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=f9f4d0d354db';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=f9f4d0d354db';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=f9f4d0d354db';
+import { setLang, getLang, t, rankText, formatDateTime, applyTranslations } from './i18n.js?v=f9f4d0d354db';
+import { LANGS, WELCOME, STRINGS } from './strings.js?v=f9f4d0d354db';
+import { attachSamples } from './samplephoto.js?v=f9f4d0d354db';
+import { appendCards, cardItem, setPhotoSizes } from './render.js?v=f9f4d0d354db';
+import { rankBadge } from './rankbadge.js?v=f9f4d0d354db';
+import { defaultView, hasConditions } from './viewrules.js?v=f9f4d0d354db';
+import { openDetail, closeDetail } from './detail.js?v=f9f4d0d354db';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=f9f4d0d354db';
+import { openStaffCard, closeStaffCard } from './staffcard.js?v=f9f4d0d354db';
+import { createItemPage } from './itempage.js?v=f9f4d0d354db';
+import { itemLink, readItemLink } from './itemlink.js?v=f9f4d0d354db';
+import { createSuggest } from './suggestview.js?v=f9f4d0d354db';
+import { findSimilar } from './similar.js?v=f9f4d0d354db';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=f9f4d0d354db';
+import { createIdleTimer } from './kiosk.js?v=f9f4d0d354db';
+import { createListScroller } from './listscroll.js?v=f9f4d0d354db';
+import { hydrateIcons, icon } from './icons.js?v=f9f4d0d354db';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -74,7 +74,7 @@ const state = { ...emptyFilters(), view: 'cards', viewPicked: false, showAllMake
 
 let data = null;
 let current = { results: [], facets: null };
-const list = createListScroller({ main: $('.main'), sentinel: els.sentinel, onNearEnd: () => renderMore() });
+const list = createListScroller({ main: $('[data-list-area]'), sentinel: els.sentinel, onNearEnd: () => renderMore() });
 let rendered = 0;
 let suggests = []; // 検索欄の下の候補（探す画面・一覧の画面）
 let lastCheck = 0;

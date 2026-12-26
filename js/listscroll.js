@@ -1,5 +1,5 @@
 
-export const TOUCH_WIDE = '(min-width: 1000px) and (any-pointer: coarse)';
+export const TOUCH_WIDE = '(min-width: 700px) and (min-height: 500px) and (any-pointer: coarse)';
 
 export function createListScroller({ main, sentinel, onNearEnd, win = window }) {
   const wide = win.matchMedia(TOUCH_WIDE);

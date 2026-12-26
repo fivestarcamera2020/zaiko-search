@@ -1,5 +1,5 @@
-import { expandQuery, normalize } from './normalize.js?v=a4ca37d1a31d';
-import { matchesFilters } from './search.js?v=a4ca37d1a31d';
+import { expandQuery, normalize } from './normalize.js?v=f9f4d0d354db';
+import { matchesFilters } from './search.js?v=f9f4d0d354db';
 
 const LIMIT = 8;
 const COMMON_SHARE = 0.02;

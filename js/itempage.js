@@ -1,8 +1,8 @@
-import { t, formatDateTime, formatYen } from './i18n.js?v=a4ca37d1a31d';
-import { isPlainNumber, itemPageState, sameLook } from './itemlink.js?v=a4ca37d1a31d';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=a4ca37d1a31d';
-import { locateItem } from './location.js?v=a4ca37d1a31d';
-import { serialField, staffParts } from './staffcard.js?v=a4ca37d1a31d';
+import { t, formatDateTime, formatYen } from './i18n.js?v=f9f4d0d354db';
+import { isPlainNumber, itemPageState, sameLook } from './itemlink.js?v=f9f4d0d354db';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=f9f4d0d354db';
+import { locateItem } from './location.js?v=f9f4d0d354db';
+import { serialField, staffParts } from './staffcard.js?v=f9f4d0d354db';
 
 export function createItemPage(root, { onLeave, onRetry }) {
   const note = root.querySelector('[data-item-note]');

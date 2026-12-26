@@ -17,10 +17,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>在庫検索</title>
-<link rel="stylesheet" href="css/tokens.css?v=a4ca37d1a31d">
-<link rel="stylesheet" href="css/layout.css?v=a4ca37d1a31d">
-<link rel="stylesheet" href="css/components.css?v=a4ca37d1a31d">
-<script type="module" src="js/main.js?v=a4ca37d1a31d"></script>
+<link rel="stylesheet" href="css/tokens.css?v=f9f4d0d354db">
+<link rel="stylesheet" href="css/layout.css?v=f9f4d0d354db">
+<link rel="stylesheet" href="css/components.css?v=f9f4d0d354db">
+<script type="module" src="js/main.js?v=f9f4d0d354db"></script>
 </head>
 <body>
 <noscript><p class="noscript">このページを表示するには JavaScript を有効にしてください。</p></noscript>
@@ -86,6 +86,8 @@
   </aside>
 
   <div class="main">
+    
+    <div class="page-top">
     <header class="topbar">
       <h1 class="app-title topbar-title" data-i18n="appTitle">在庫検索</h1>
       <form class="search glass" role="search" data-search-form>
@@ -109,7 +111,10 @@
       <nav class="category-bar" data-category-bar data-i18n-label="categoryTitle"></nav>
       <button type="button" class="multi-toggle category-multi" data-action="multi-category" aria-pressed="false" data-i18n="multiSelect">複数選択</button>
     </div>
+    </div>
 
+    
+    <div class="list-area" data-list-area>
     <div class="toolbar">
       <button type="button" class="btn glass toolbar-filter" data-action="open-filters">
         <span data-icon="filter"></span><span data-i18n="filters">絞り込み</span><span class="badge" data-filter-count hidden></span>
@@ -152,6 +157,7 @@
     </div>
 
     <footer class="page-foot"><span class="data-time" data-data-time></span></footer>
+    </div>
   </div>
 </div>
 
