@@ -1,9 +1,9 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=d077a903445f';
-import { OTHER_MAKER } from './search.js?v=d077a903445f';
-import { rankTag } from './rankbadge.js?v=d077a903445f';
-import { icon } from './icons.js?v=d077a903445f';
-import { photoSrc, photoSrcSet } from './photo.js?v=d077a903445f';
-import { nameParts } from './viewrules.js?v=d077a903445f';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=314958d4a873';
+import { OTHER_MAKER } from './search.js?v=314958d4a873';
+import { rankTag } from './rankbadge.js?v=314958d4a873';
+import { icon } from './icons.js?v=314958d4a873';
+import { photoSrc, photoSrcSet } from './photo.js?v=314958d4a873';
+import { nameParts } from './viewrules.js?v=314958d4a873';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -29,7 +29,7 @@ export function setName(node, name) {
   return node;
 }
 
-function photoFrame(item, sizes) {
+export function photoFrame(item, sizes) {
   const sample = item.image ? null : item.sample;
   const url = sample ? sample.url : item.image;
   const frame = el('div', 'card-photo');
@@ -95,7 +95,7 @@ export function createCard(item, foreign = null, { tappable = true, photoSizes =
   if (item.price != null) {
     const main = el('p', 'price');
     main.append(el('span', 'price-yen', '¥'), el('span', 'price-num', formatYen(item.price)), el('span', 'price-tax', t('taxIncl')));
-    priceBox.append(main, el('p', 'price-taxfree', `${t('taxFree')} ¥${formatYen(item.taxFree)}`));
+    priceBox.append(main);
   } else {
     priceBox.append(el('p', 'price-ask', t('priceAsk')));
   }

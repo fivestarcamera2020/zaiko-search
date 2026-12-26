@@ -1,21 +1,24 @@
-import { CONFIG } from './config.js?v=d077a903445f';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=d077a903445f';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=d077a903445f';
-import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=d077a903445f';
-import { setLang, getLang, t, rankText, formatDateTime, applyTranslations } from './i18n.js?v=d077a903445f';
-import { LANGS, WELCOME, STRINGS } from './strings.js?v=d077a903445f';
-import { attachSamples } from './samplephoto.js?v=d077a903445f';
-import { appendCards, cardItem, setPhotoSizes } from './render.js?v=d077a903445f';
-import { rankBadge } from './rankbadge.js?v=d077a903445f';
-import { defaultView, hasConditions } from './viewrules.js?v=d077a903445f';
-import { openDetail, closeDetail } from './detail.js?v=d077a903445f';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=d077a903445f';
-import { createSuggest } from './suggestview.js?v=d077a903445f';
-import { findSimilar } from './similar.js?v=d077a903445f';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=d077a903445f';
-import { createIdleTimer } from './kiosk.js?v=d077a903445f';
-import { createListScroller } from './listscroll.js?v=d077a903445f';
-import { hydrateIcons, icon } from './icons.js?v=d077a903445f';
+import { CONFIG } from './config.js?v=314958d4a873';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=314958d4a873';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=314958d4a873';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=314958d4a873';
+import { setLang, getLang, t, rankText, formatDateTime, applyTranslations } from './i18n.js?v=314958d4a873';
+import { LANGS, WELCOME, STRINGS } from './strings.js?v=314958d4a873';
+import { attachSamples } from './samplephoto.js?v=314958d4a873';
+import { appendCards, cardItem, setPhotoSizes } from './render.js?v=314958d4a873';
+import { rankBadge } from './rankbadge.js?v=314958d4a873';
+import { defaultView, hasConditions } from './viewrules.js?v=314958d4a873';
+import { openDetail, closeDetail } from './detail.js?v=314958d4a873';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=314958d4a873';
+import { openStaffCard, closeStaffCard } from './staffcard.js?v=314958d4a873';
+import { createItemPage } from './itempage.js?v=314958d4a873';
+import { itemLink, readItemLink } from './itemlink.js?v=314958d4a873';
+import { createSuggest } from './suggestview.js?v=314958d4a873';
+import { findSimilar } from './similar.js?v=314958d4a873';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=314958d4a873';
+import { createIdleTimer } from './kiosk.js?v=314958d4a873';
+import { createListScroller } from './listscroll.js?v=314958d4a873';
+import { hydrateIcons, icon } from './icons.js?v=314958d4a873';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -51,6 +54,7 @@ const els = {
   status: $('[data-status]'),
   sheet: $('[data-filter-sheet]'),
   rankGuide: $('[data-rank-guide]'),
+  staffCard: $('[data-staff-card]'),
   topReset: $('.topbar-reset'),
   sheetShow: $('[data-show-results]'),
   langMenu: $('[data-lang-menu]'),
@@ -75,6 +79,7 @@ let rendered = 0;
 let suggests = []; // 検索欄の下の候補（探す画面・一覧の画面）
 let lastCheck = 0;
 let checking = null;
+let checkResult = 'checking'; // 最新の在庫か確かめた結果（商品のページで使う）：'checking' ／ 'ok' ／ 'failed'
 
 
 function setData(payload) {
@@ -121,6 +126,8 @@ function setStale(isStale) {
 function checkForUpdate({ manual = false } = {}) {
   if (checking) return checking;
   lastCheck = Date.now();
+  checkResult = 'checking';
+  updateItemPage();
   checking = (async () => {
     try {
       const meta = manual ? await requestRefresh() : await fetchMeta();
@@ -135,17 +142,55 @@ function checkForUpdate({ manual = false } = {}) {
         updateDataTime();
       }
       setStale(false);
+      checkResult = 'ok';
       return changed ? 'changed' : 'same';
     } catch {
       els.loading.hidden = true;
       if (data) setStale(true);
       else els.unavailable.hidden = false;
+      checkResult = 'failed';
       return 'failed';
     } finally {
       checking = null;
+      updateItemPage();
     }
   })();
   return checking;
+}
+
+
+const itemPage = createItemPage($('#item-page'), { onLeave: leaveItemPage, onRetry: () => checkForUpdate() });
+
+function updateItemPage() {
+  itemPage.update({ items: data?.items ?? null, check: checkResult, updatedAt: data?.payload.updatedAt });
+}
+
+function openItemFromAddress() {
+  const number = KIOSK ? '' : readItemLink(location.hash);
+  if (!number) return false;
+  closeDetail(els.detail);
+  closeQuiz(els.quiz);
+  if (els.rankGuide.open) els.rankGuide.close();
+  if (els.sheet.open) els.sheet.close();
+  closeLangMenu();
+  setLang('ja'); // 地図の文字も日本語にする。選んである言葉は、在庫検索に戻るときに元に戻す
+  els.app.hidden = true;
+  itemPage.open(number);
+  updateItemPage();
+  return true;
+}
+
+function leaveItemPage() {
+  history.replaceState(null, '', location.pathname + location.search);
+  itemPage.close();
+  els.app.hidden = false;
+  changeLang(loadPrefs().lang ?? 'ja');
+  list.toTop();
+}
+
+function onAddressChange() {
+  if (openItemFromAddress()) checkForUpdate();
+  else if (itemPage.isOpen()) leaveItemPage();
 }
 
 const VIEWPORT_FREE = 'width=device-width, initial-scale=1, viewport-fit=cover';
@@ -373,7 +418,7 @@ let warnClosedAt = 0;
 function showIdleWarning(show) {
   const w = els.idleWarning;
   if (show) {
-    const host = [els.rankGuide, els.detail, els.quiz, els.sheet].find((d) => d.open) ?? document.body;
+    const host = [els.staffCard, els.rankGuide, els.detail, els.quiz, els.sheet].find((d) => d.open) ?? document.body;
     if (w.parentElement !== host) host.append(w);
   } else if (!w.hidden) {
     warnClosedAt = Date.now();
@@ -440,6 +485,7 @@ function showResults(query, pick = null) {
 
 function backToWelcome() {
   suggests.forEach((s) => s.close());
+  closeStaffCard(els.staffCard);
   if (els.rankGuide.open) els.rankGuide.close();
   if (els.sheet.open) els.sheet.close();
   closeDetail(els.detail);
@@ -501,7 +547,7 @@ function wire() {
   els.form.addEventListener('submit', (e) => { e.preventDefault(); els.q.blur(); });
   els.homeForm.addEventListener('submit', (e) => { e.preventDefault(); showResults(els.homeQ.value.trim()); });
   $('[data-action="browse"]').addEventListener('click', () => showResults(''));
-  $('[data-action="quiz"]').addEventListener('click', () => { if (data) openQuiz(els.quiz, () => data.items); });
+  $$('[data-action="quiz"]').forEach((b) => b.addEventListener('click', () => { if (data) openQuiz(els.quiz, () => data.items); }));
   els.quiz.querySelector('[data-quiz-back]').addEventListener('click', quizBack);
   els.quiz.querySelector('[data-quiz-close]').addEventListener('click', () => closeQuiz(els.quiz));
   els.quiz.addEventListener('click', (e) => { if (e.target === els.quiz) closeQuiz(els.quiz); });
@@ -524,7 +570,12 @@ function wire() {
     const item = card && cardItem.get(card);
     if (!item || !data) return;
     e.preventDefault();
-    openDetail(els.detail, item, { items: data.items, foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models), onRankGuide: openRankGuide });
+    openDetail(els.detail, item, {
+      items: data.items,
+      foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models),
+      onRankGuide: openRankGuide,
+      onShowStaff: KIOSK ? () => openStaffCard(els.staffCard, item, { link: itemLink(item, location.href) }) : null, // 店員用の画面では要らない
+    });
   };
   for (const box of [els.results, els.similar, els.detail, els.quiz]) {
     box.addEventListener('click', openFromCard);
@@ -534,6 +585,8 @@ function wire() {
   }
   els.detail.querySelector('[data-detail-close]').addEventListener('click', () => closeDetail(els.detail));
   els.detail.addEventListener('click', (e) => { if (e.target === els.detail) closeDetail(els.detail); });
+  els.staffCard.querySelector('[data-staff-close]').addEventListener('click', () => closeStaffCard(els.staffCard));
+  els.staffCard.addEventListener('click', (e) => { if (e.target === els.staffCard) closeStaffCard(els.staffCard); });
 
   $$('[data-action="lang"]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); openLangMenu(b); }));
   els.langMenu.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { closeLangMenu(); changeLang(b.dataset.lang); }));
@@ -613,9 +666,11 @@ function start() {
       if (!(e.target instanceof Element && e.target.closest('input, textarea'))) e.preventDefault();
     });
     $('.topbar-home').hidden = false;
+    $('.toolbar-quiz').hidden = false;
     els.welcome.hidden = false;
   } else {
-    els.app.hidden = false;
+    if (!openItemFromAddress()) els.app.hidden = false;
+    window.addEventListener('hashchange', onAddressChange);
   }
   checkForUpdate();
   checkApp({ now: true });

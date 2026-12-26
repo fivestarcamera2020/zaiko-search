@@ -1,6 +1,6 @@
-import { normalize, expandQuery, nameStartsWith, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=d077a903445f';
-import { modelNameOf, nameForms, matchRank, isVariantOf } from './modelname.js?v=d077a903445f';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=d077a903445f';
+import { normalize, expandQuery, nameStartsWith, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=314958d4a873';
+import { modelNameOf, nameForms, matchRank, isVariantOf } from './modelname.js?v=314958d4a873';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=314958d4a873';
 
 export const OTHER_MAKER = 'その他';
 
@@ -22,10 +22,6 @@ export const SORTS = ['new', 'priceAsc', 'priceDesc', 'rank', 'name'];
 
 export const RANK_ORDER = ['N', 'S', 'A1', 'A2', 'B1', 'B2', 'C'];
 
-export function taxFreePrice(price) {
-  return Number.isInteger(price) && price > 0 ? price - Math.floor(price / 11) : null;
-}
-
 export function prepareItems(payload) {
   const fields = payload.fields;
   const at = (name) => fields.indexOf(name);
@@ -43,7 +39,6 @@ export function prepareItems(payload) {
       name: text(row, idx.name),
       serial: text(row, idx.serial),
       price,
-      taxFree: taxFreePrice(price),
       rank: text(row, idx.rank),
       category: idx.category < 0 ? '' : (CATEGORY_IDS.includes(text(row, idx.category)) ? text(row, idx.category) : OTHER_CATEGORY),
       description: text(row, idx.description),

@@ -1,4 +1,4 @@
-import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=d077a903445f';
+import { LANGS, LOCALES, STRINGS, RANK_TEXT } from './strings.js?v=314958d4a873';
 
 let current = 'ja';
 
@@ -14,7 +14,11 @@ export function setLang(lang) {
 }
 
 export function t(key, vars = {}) {
-  const table = STRINGS[current] ?? STRINGS.ja;
+  return tIn(current, key, vars);
+}
+
+export function tIn(lang, key, vars = {}) {
+  const table = STRINGS[lang] ?? STRINGS.ja;
   const value = table[key] ?? STRINGS.ja[key] ?? key;
   if (typeof value !== 'string') return value;
   return value.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : ''));

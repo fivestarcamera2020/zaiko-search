@@ -1,7 +1,7 @@
-import { t, rankText } from './i18n.js?v=d077a903445f';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=d077a903445f';
-import { icon } from './icons.js?v=d077a903445f';
-import { rankBadge } from './rankbadge.js?v=d077a903445f';
+import { t, rankText } from './i18n.js?v=314958d4a873';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=314958d4a873';
+import { icon } from './icons.js?v=314958d4a873';
+import { rankBadge } from './rankbadge.js?v=314958d4a873';
 
 export const MAKER_PREVIEW = 6;
 export const FILTER_ORDER = ['price', 'rank', 'maker'];
@@ -82,6 +82,7 @@ export function renderFilters(root, ctx) {
   const multi = state.multiMaker;
   const single = !multi && state.makers.size <= 1;
   const maker = section('makerTitle', single ? 'radiogroup' : 'group');
+  maker.wrap.classList.add('is-maker');
   const makerRole = single ? 'radio' : 'checkbox';
   maker.list.classList.toggle('is-multi', multi);
   holdCountWidth(maker.list, hitCount);

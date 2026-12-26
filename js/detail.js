@@ -1,10 +1,11 @@
-import { t, getLang } from './i18n.js?v=d077a903445f';
-import { createCard, appendCards, setName } from './render.js?v=d077a903445f';
-import { locateItem } from './location.js?v=d077a903445f';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=d077a903445f';
-import { findNearby } from './similar.js?v=d077a903445f';
+import { t, getLang } from './i18n.js?v=314958d4a873';
+import { createCard, appendCards, setName } from './render.js?v=314958d4a873';
+import { locateItem } from './location.js?v=314958d4a873';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=314958d4a873';
+import { findNearby } from './similar.js?v=314958d4a873';
+import { icon } from './icons.js?v=314958d4a873';
 
-export function openDetail(dialog, item, { items, foreignFor = () => null, onRankGuide }) {
+export function openDetail(dialog, item, { items, foreignFor = () => null, onRankGuide, onShowStaff }) {
   const title = dialog.querySelector('[data-detail-title]');
   const body = dialog.querySelector('[data-detail-body]');
   const foreign = foreignFor(item);
@@ -22,6 +23,13 @@ export function openDetail(dialog, item, { items, foreignFor = () => null, onRan
   const about = el('div', 'detail-about'); // 写真・値段と、写真の断り書き
   about.append(card);
   if (item.sample) about.append(el('p', 'detail-sample', t('sampleDetail')));
+  if (onShowStaff) {
+    const show = el('button', 'btn-primary btn-wide detail-staff');
+    show.type = 'button';
+    show.append(icon('person'), el('span', '', t('staffShow')));
+    show.addEventListener('click', onShowStaff);
+    about.append(show);
+  }
   body.append(about);
 
   const where = section('whereTitle');
