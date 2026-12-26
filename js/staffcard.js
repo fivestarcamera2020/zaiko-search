@@ -1,12 +1,14 @@
-import { t, tIn, getLang, formatYen } from './i18n.js?v=314958d4a873';
-import { locateItem } from './location.js?v=314958d4a873';
-import { OTHER_MAKER } from './search.js?v=314958d4a873';
-import { photoFrame, setName } from './render.js?v=314958d4a873';
-import { rankTag } from './rankbadge.js?v=314958d4a873';
-import { createQr } from './qr.js?v=314958d4a873';
-import { onLongPress } from './longpress.js?v=314958d4a873';
+import { t, tIn, getLang, formatYen } from './i18n.js?v=a4ca37d1a31d';
+import { locateItem } from './location.js?v=a4ca37d1a31d';
+import { OTHER_MAKER } from './search.js?v=a4ca37d1a31d';
+import { photoFrame, setName } from './render.js?v=a4ca37d1a31d';
+import { rankTag } from './rankbadge.js?v=a4ca37d1a31d';
+import { createQr } from './qr.js?v=a4ca37d1a31d';
+import { onLongPress } from './longpress.js?v=a4ca37d1a31d';
 
 const QR_SECONDS = 30; // 店員が読んで商品を取りに行ったあと、お客様の前に出たままにしない
+
+const links = new WeakMap(); // 窓 → 今出している商品のページのアドレス（見出しは使い回すので、長押しの仕掛けは1回だけ付ける）
 
 const LANG_JA = { en: '英語', ko: '韓国語', 'zh-Hans': '中国語（簡体字）', 'zh-Hant': '中国語（繁体字）', fr: 'フランス語' };
 
@@ -38,14 +40,15 @@ function whereJa(item) {
 
 export function openStaffCard(dialog, item, { link = '' } = {}) {
   const lang = getLang();
-  dialog.querySelector('[data-staff-title]').textContent = tIn(lang, 'staffShowTitle');
+  const title = dialog.querySelector('[data-staff-title]');
   const body = dialog.querySelector('[data-staff-body]');
+  title.textContent = tIn(lang, 'staffShowTitle');
   body.replaceChildren(...staffParts(item, lang));
-  const serials = body.querySelector('.staff-serials');
-  if (link && serials) {
-    serials.classList.add('is-holdable');
-    onLongPress(serials, () => showQr(body, link));
+  if (!links.has(dialog)) {
+    title.classList.add('is-holdable');
+    onLongPress(title, () => { if (links.get(dialog)) showQr(body, links.get(dialog)); });
   }
+  links.set(dialog, link);
 
   if (!dialog.open) dialog.showModal();
   body.scrollTop = 0;

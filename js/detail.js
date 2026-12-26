@@ -1,9 +1,9 @@
-import { t, getLang } from './i18n.js?v=314958d4a873';
-import { createCard, appendCards, setName } from './render.js?v=314958d4a873';
-import { locateItem } from './location.js?v=314958d4a873';
-import { createFloorMap, fitMapLabels } from './floormap.js?v=314958d4a873';
-import { findNearby } from './similar.js?v=314958d4a873';
-import { icon } from './icons.js?v=314958d4a873';
+import { t, getLang } from './i18n.js?v=a4ca37d1a31d';
+import { createCard, appendCards, setName } from './render.js?v=a4ca37d1a31d';
+import { locateItem } from './location.js?v=a4ca37d1a31d';
+import { createFloorMap, fitMapLabels } from './floormap.js?v=a4ca37d1a31d';
+import { findNearby } from './similar.js?v=a4ca37d1a31d';
+import { icon } from './icons.js?v=a4ca37d1a31d';
 
 export function openDetail(dialog, item, { items, foreignFor = () => null, onRankGuide, onShowStaff }) {
   const title = dialog.querySelector('[data-detail-title]');
