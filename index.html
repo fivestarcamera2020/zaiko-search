@@ -17,10 +17,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>在庫検索</title>
-<link rel="stylesheet" href="css/tokens.css?v=a70525748166">
-<link rel="stylesheet" href="css/layout.css?v=a70525748166">
-<link rel="stylesheet" href="css/components.css?v=a70525748166">
-<script type="module" src="js/main.js?v=a70525748166"></script>
+<link rel="stylesheet" href="css/tokens.css?v=d077a903445f">
+<link rel="stylesheet" href="css/layout.css?v=d077a903445f">
+<link rel="stylesheet" href="css/components.css?v=d077a903445f">
+<script type="module" src="js/main.js?v=d077a903445f"></script>
 </head>
 <body>
 <noscript><p class="noscript">このページを表示するには JavaScript を有効にしてください。</p></noscript>
@@ -35,8 +35,9 @@
 
 
 <section id="home" class="home" hidden>
-  <button type="button" class="btn glass home-lang" data-action="to-welcome">
-    <span data-icon="globe"></span><span data-i18n="language">言語</span>
+  
+  <button type="button" class="btn glass home-lang" data-action="to-welcome" data-i18n-label="language">
+    <span data-icon="globe"></span><span lang="en">Language</span>
   </button>
   <div class="home-center">
     <p class="welcome-shop" data-shop-name hidden></p>
@@ -90,7 +91,7 @@
       <button type="button" class="btn glass topbar-home" data-action="to-welcome" data-i18n-label="toStart" hidden>
         <span data-icon="home"></span><span class="topbar-home-label" data-i18n="toStart">最初の画面へ</span>
       </button>
-      <button type="button" class="btn-icon glass topbar-lang" data-action="lang" aria-haspopup="menu" aria-expanded="false" data-i18n-label="language"><span data-icon="globe"></span></button>
+      <button type="button" class="btn glass topbar-lang" data-action="lang" aria-haspopup="menu" aria-expanded="false" data-i18n-label="language"><span data-icon="globe"></span><span class="topbar-lang-label" lang="en">Language</span></button>
       <button type="button" class="btn-icon glass topbar-refresh" data-action="refresh" data-i18n-label="refresh"><span data-icon="refresh"></span></button>
     </header>
 
@@ -103,7 +104,7 @@
       <button type="button" class="btn glass toolbar-filter" data-action="open-filters">
         <span data-icon="filter"></span><span data-i18n="filters">絞り込み</span><span class="badge" data-filter-count hidden></span>
       </button>
-      <p class="result-summary" aria-live="polite"><strong data-result-count></strong><span class="result-note" data-i18n="allInStore">すべて店頭在庫です</span></p>
+      <p class="result-summary" aria-live="polite"><strong data-result-count></strong><span class="result-note" data-i18n="allInStore">すべて店頭在庫です</span><span class="data-time summary-time" data-data-time></span></p>
       <div class="toolbar-right">
         <label class="select glass">
           <span class="visually-hidden" data-i18n="sortLabel">並べ替え</span>
@@ -157,6 +158,15 @@
     <button type="button" class="btn-icon detail-close" data-detail-close data-i18n-label="close"><span data-icon="close"></span></button>
   </div>
   <div class="sheet-body detail-body" data-detail-body></div>
+</dialog>
+
+
+<dialog class="sheet guide" data-rank-guide aria-labelledby="guide-title">
+  <div class="sheet-head">
+    <h2 id="guide-title" class="sheet-title" data-i18n="rankGuide">状態ランクの説明</h2>
+    <button type="button" class="btn-icon detail-close" data-rank-guide-close data-i18n-label="close"><span data-icon="close"></span></button>
+  </div>
+  <dl class="sheet-body guide-body" data-rank-guide-body></dl>
 </dialog>
 
 

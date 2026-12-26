@@ -1,6 +1,6 @@
-import { normalize, expandQuery, nameStartsWith, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=a70525748166';
-import { modelNameOf, nameForms, matchRank, isVariantOf } from './modelname.js?v=a70525748166';
-import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=a70525748166';
+import { normalize, expandQuery, nameStartsWith, wordSpans, hasWordAt, hasModelAt } from './normalize.js?v=d077a903445f';
+import { modelNameOf, nameForms, matchRank, isVariantOf } from './modelname.js?v=d077a903445f';
+import { buildTermTable, translateName, TERM_LANGS } from './translate.js?v=d077a903445f';
 
 export const OTHER_MAKER = 'その他';
 

@@ -100,6 +100,8 @@ body::before {
 .topbar-lang { grid-area: lang; }
 .topbar-refresh { grid-area: refresh; }
 .topbar-home { grid-area: home; gap: var(--s2); }
+.topbar-lang { gap: var(--s2); }
+.topbar-lang .icon { width: 22px; height: 22px; }
 .topbar-home .icon { width: 20px; height: 20px; }
 
 .is-kiosk .topbar {
@@ -112,9 +114,20 @@ body::before {
   
   .topbar-home { width: var(--tap); padding: 0; }
   .topbar-home-label { display: none; }
-  .is-kiosk .topbar { grid-template-areas: "title home lang refresh" "search search reset reset"; }
+  .topbar { gap: var(--s3) var(--s2); grid-template-columns: 1fr auto auto auto; grid-template-areas: "title lang lang refresh" "search search reset reset"; }
+  .is-kiosk .topbar { grid-template-columns: 1fr auto auto auto auto; grid-template-areas: "title home lang lang refresh" "search search search reset reset"; }
+  .topbar-reset { padding: 0 var(--s3); }
   .is-kiosk .topbar-lang, .is-kiosk .topbar-refresh { justify-self: end; }
+  .topbar .topbar-lang { gap: var(--s1); padding: 0 var(--s3); font-size: var(--fs-small); }
+  .topbar .topbar-title { font-size: 18px; line-height: 1.25; word-break: keep-all; }
+  .topbar .topbar-title:lang(fr) { font-size: 16px; }
+  
+  .topbar-reset.is-idle { display: none; }
+  .topbar:has(.topbar-reset.is-idle) { grid-template-areas: "title lang lang refresh" "search search search search"; }
+  .is-kiosk .topbar:has(.topbar-reset.is-idle) { grid-template-areas: "title home lang lang refresh" "search search search search search"; }
 }
+
+@media (max-width: 374px) { .topbar .topbar-lang { width: var(--tap); padding: 0; } .topbar-lang-label { display: none; } }
 
 
 .category-row { display: flex; align-items: center; }
@@ -154,6 +167,7 @@ body::before {
   .app .label-long { display: inline; }
   .app .label-short { display: none; }
   .result-summary { order: 0; flex: 1 1 auto; flex-basis: auto; }
+  .summary-time { display: none; } 
   .toolbar-right { flex: 0 0 auto; }
 }
 
@@ -182,6 +196,13 @@ body::before {
   .category-row { flex-wrap: wrap; gap: var(--s2); padding: var(--s3) max(var(--s5), env(safe-area-inset-right)) var(--s1) var(--s5); }
   .category-bar { display: contents; }
   .category-row .category-multi { margin: 0 0 0 auto; }
+}
+
+
+@media (min-width: 1000px) and (max-width: 1240px) {
+  .topbar .label-long { display: none; }
+  .topbar .label-short { display: inline; }
+  .topbar .topbar-lang { padding: 0 var(--s4); font-size: var(--fs-small); }
 }
 
 

@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=a70525748166';
+import { t } from './i18n.js?v=d077a903445f';
 
 export function createSuggest({ input, find, onPick }) {
   const form = input.form;

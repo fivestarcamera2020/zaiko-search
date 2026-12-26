@@ -1,9 +1,10 @@
-import { t, rankText } from './i18n.js?v=a70525748166';
-import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=a70525748166';
-import { icon } from './icons.js?v=a70525748166';
-import { rankBadge } from './rankbadge.js?v=a70525748166';
+import { t, rankText } from './i18n.js?v=d077a903445f';
+import { PRICE_BANDS, OTHER_MAKER, CATEGORY_IDS } from './search.js?v=d077a903445f';
+import { icon } from './icons.js?v=d077a903445f';
+import { rankBadge } from './rankbadge.js?v=d077a903445f';
 
-const MAKER_PREVIEW = 12;
+export const MAKER_PREVIEW = 6;
+export const FILTER_ORDER = ['price', 'rank', 'maker'];
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -38,6 +39,12 @@ function section(titleKey, role) {
   return { wrap, list };
 }
 
+function headWith(wrap, button) {
+  const head = el('div', 'filter-head');
+  wrap.prepend(head);
+  head.append(wrap.querySelector('.filter-title'), button);
+}
+
 export function renderFilters(root, ctx) {
   const { state, facets, base } = ctx;
   const frag = document.createDocumentFragment();
@@ -45,6 +52,7 @@ export function renderFilters(root, ctx) {
   const holdCountWidth = (list, max) => list.style.setProperty('--count-w', `${String(max).length}ch`);
 
   const price = section('priceTitle', 'radiogroup');
+  price.wrap.classList.add('is-price');
   holdCountWidth(price.list, hitCount);
   const labels = t('prices');
   PRICE_BANDS.forEach(([id], i) => {
@@ -55,6 +63,11 @@ export function renderFilters(root, ctx) {
   });
 
   const rank = section('rankTitle', 'group');
+  rank.wrap.classList.add('is-rank');
+  const guideButton = el('button', 'multi-toggle', t('rankGuideOpen'));
+  guideButton.type = 'button';
+  guideButton.addEventListener('click', ctx.onRankGuide);
+  headWith(rank.wrap, guideButton);
   holdCountWidth(rank.list, Math.max(0, ...base.ranks.values()));
   [...ctx.ranks, ''].forEach((r) => {
     const count = facets.ranks.get(r) ?? 0;
@@ -76,9 +89,7 @@ export function renderFilters(root, ctx) {
   multiButton.type = 'button';
   multiButton.setAttribute('aria-pressed', String(multi));
   multiButton.addEventListener('click', ctx.onToggleMulti);
-  const makerHead = el('div', 'filter-head');
-  maker.wrap.prepend(makerHead);
-  makerHead.append(maker.wrap.querySelector('.filter-title'), multiButton);
+  headWith(maker.wrap, multiButton);
   const names = [...new Set([...base.makers.keys(), ...state.makers])]
     .sort((a, b) => {
       if (a === OTHER_MAKER) return 1;
@@ -106,7 +117,8 @@ export function renderFilters(root, ctx) {
   }
 
   for (const g of [maker, rank]) g.wrap.hidden = g.list.children.length === 0;
-  frag.append(maker.wrap, price.wrap, rank.wrap);
+  const sections = { price, rank, maker };
+  frag.append(...FILTER_ORDER.map((id) => sections[id].wrap));
 
   root.replaceChildren(frag);
 }

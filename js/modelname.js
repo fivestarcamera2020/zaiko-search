@@ -1,4 +1,4 @@
-import { normalize } from './normalize.js?v=a70525748166';
+import { normalize } from './normalize.js?v=d077a903445f';
 
 const JA = '\\u3040-\\u30ff\\u3400-\\u9fff\\uff66-\\uff9f';
 const JA_RE = new RegExp(`[${JA}]`);

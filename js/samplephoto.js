@@ -1,5 +1,5 @@
-import { normalize } from './normalize.js?v=a70525748166';
-import { photoSrc } from './photo.js?v=a70525748166';
+import { normalize } from './normalize.js?v=d077a903445f';
+import { photoSrc } from './photo.js?v=d077a903445f';
 
 const COLORS = ['ブラック', 'シルバー', 'ホワイト', 'レッド', 'ピンク', 'ブルー', 'ゴールド', 'ブラウン', 'グレー', 'オレンジ',
   'イエロー', 'グリーン', 'パープル', 'バイオレット', 'ベージュ', 'キャメル', 'ライム', 'プラム', 'チタン',

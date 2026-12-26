@@ -1,19 +1,21 @@
-import { CONFIG } from './config.js?v=a70525748166';
-import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=a70525748166';
-import { buildAliasTable, buildModelIndex } from './normalize.js?v=a70525748166';
-import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=a70525748166';
-import { setLang, getLang, t, formatDateTime, applyTranslations } from './i18n.js?v=a70525748166';
-import { LANGS, WELCOME, STRINGS } from './strings.js?v=a70525748166';
-import { attachSamples } from './samplephoto.js?v=a70525748166';
-import { appendCards, cardItem } from './render.js?v=a70525748166';
-import { openDetail, closeDetail } from './detail.js?v=a70525748166';
-import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=a70525748166';
-import { createSuggest } from './suggestview.js?v=a70525748166';
-import { findSimilar } from './similar.js?v=a70525748166';
-import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=a70525748166';
-import { createIdleTimer } from './kiosk.js?v=a70525748166';
-import { createListScroller } from './listscroll.js?v=a70525748166';
-import { hydrateIcons } from './icons.js?v=a70525748166';
+import { CONFIG } from './config.js?v=d077a903445f';
+import { fetchMeta, fetchData, requestRefresh, loadCached, saveCached, touchCached, clearCached } from './api.js?v=d077a903445f';
+import { buildAliasTable, buildModelIndex } from './normalize.js?v=d077a903445f';
+import { prepareItems, pickFrom, runSearch, foreignNames, stockModels, suggestModels, SORTS } from './search.js?v=d077a903445f';
+import { setLang, getLang, t, rankText, formatDateTime, applyTranslations } from './i18n.js?v=d077a903445f';
+import { LANGS, WELCOME, STRINGS } from './strings.js?v=d077a903445f';
+import { attachSamples } from './samplephoto.js?v=d077a903445f';
+import { appendCards, cardItem, setPhotoSizes } from './render.js?v=d077a903445f';
+import { rankBadge } from './rankbadge.js?v=d077a903445f';
+import { defaultView, hasConditions } from './viewrules.js?v=d077a903445f';
+import { openDetail, closeDetail } from './detail.js?v=d077a903445f';
+import { openQuiz, closeQuiz, quizBack } from './quizview.js?v=d077a903445f';
+import { createSuggest } from './suggestview.js?v=d077a903445f';
+import { findSimilar } from './similar.js?v=d077a903445f';
+import { renderFilters, renderCategoryBar, activeFilterCount } from './filters.js?v=d077a903445f';
+import { createIdleTimer } from './kiosk.js?v=d077a903445f';
+import { createListScroller } from './listscroll.js?v=d077a903445f';
+import { hydrateIcons, icon } from './icons.js?v=d077a903445f';
 
 const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
 const PREFS_KEY = CONFIG.prefsKey;
@@ -48,6 +50,8 @@ const els = {
   unavailable: $('[data-unavailable]'),
   status: $('[data-status]'),
   sheet: $('[data-filter-sheet]'),
+  rankGuide: $('[data-rank-guide]'),
+  topReset: $('.topbar-reset'),
   sheetShow: $('[data-show-results]'),
   langMenu: $('[data-lang-menu]'),
   idleWarning: $('[data-idle-warning]'),
@@ -62,7 +66,7 @@ const els = {
 };
 
 const emptyFilters = () => ({ query: '', pick: null, categories: new Set(), price: 'all', ranks: new Set(), makers: new Set(), multiMaker: false, multiCategory: false, sort: 'new' });
-const state = { ...emptyFilters(), view: 'cards', showAllMakers: false };
+const state = { ...emptyFilters(), view: 'cards', viewPicked: false, showAllMakers: false };
 
 let data = null;
 let current = { results: [], facets: null };
@@ -218,6 +222,7 @@ function update({ keepScroll = false } = {}) {
   const active = activeFilterCount(state);
   els.filterCount.textContent = active ? String(active) : '';
   els.filterCount.hidden = !active;
+  els.topReset.classList.toggle('is-idle', !hasConditions(state));
   drawFilters();
 }
 
@@ -260,6 +265,7 @@ function drawFilters() {
     onMaker: (m) => { pickFrom(state.makers, m, state.multiMaker); update(); },
     onToggleMulti: () => { state.multiMaker = !state.multiMaker; drawFilters(); },
     onToggleMakers: () => { state.showAllMakers = !state.showAllMakers; drawFilters(); },
+    onRankGuide: openRankGuide,
   };
   els.filterRoots.forEach((root) => renderFilters(root, ctx));
   renderCategoryBar(els.categoryBar, {
@@ -278,8 +284,25 @@ function toggle(set, value) {
   else set.add(value);
 }
 
-function setView(view) {
+function openRankGuide() {
+  const ranks = data?.ranks ?? DEFAULT_RANKS;
+  els.rankGuide.querySelector('[data-rank-guide-body]').replaceChildren(...ranks.flatMap((r) => {
+    const term = document.createElement('dt');
+    term.append(rankBadge(r));
+    const text = document.createElement('dd');
+    text.textContent = rankText(r);
+    return [term, text];
+  }));
+  if (!els.rankGuide.open) els.rankGuide.showModal();
+  els.rankGuide.querySelector('[data-rank-guide-close]').focus({ preventScroll: true });
+}
+
+const isNarrow = () => matchMedia('(max-width: 600px)').matches;
+
+function setView(view, { picked = false } = {}) {
+  if (picked) state.viewPicked = true;
   state.view = view === 'list' ? 'list' : 'cards';
+  for (const box of [els.results, els.similar]) setPhotoSizes(box, state.view === 'list');
   els.results.classList.toggle('is-list', state.view === 'list');
   els.results.classList.toggle('is-cards', state.view === 'cards');
   els.similar.querySelectorAll('.similar-results').forEach((g) => {
@@ -321,7 +344,7 @@ function changeLang(lang) {
 
 function savePrefs() {
   if (KIOSK) return;
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: getLang(), view: state.view })); } catch { /* なくても動く */ }
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: getLang(), view: state.view, viewPicked: state.viewPicked })); } catch { /* なくても動く */ }
 }
 
 function loadPrefs() {
@@ -350,7 +373,7 @@ let warnClosedAt = 0;
 function showIdleWarning(show) {
   const w = els.idleWarning;
   if (show) {
-    const host = [els.detail, els.quiz, els.sheet].find((d) => d.open) ?? document.body;
+    const host = [els.rankGuide, els.detail, els.quiz, els.sheet].find((d) => d.open) ?? document.body;
     if (w.parentElement !== host) host.append(w);
   } else if (!w.hidden) {
     warnClosedAt = Date.now();
@@ -381,19 +404,12 @@ function buildWelcome() {
     b.className = 'welcome-btn glass';
     b.lang = w.lang;
     b.dataset.lang = w.lang;
-    const text = document.createElement('span');
-    text.className = 'welcome-text';
-    const greet = document.createElement('span');
-    greet.className = 'welcome-greet';
-    greet.textContent = w.greet;
-    const tap = document.createElement('span');
-    tap.className = 'welcome-tap';
-    tap.textContent = w.tap;
-    text.append(greet, tap);
-    const name = document.createElement('span');
-    name.className = 'welcome-lang';
-    name.textContent = w.name;
-    b.append(text, name);
+    const part = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; return s; };
+    const line = part('welcome-line', '');
+    line.append(part('welcome-lang', w.name), part('welcome-greet', w.greet));
+    const text = part('welcome-text', '');
+    text.append(line, part('welcome-tap', w.tap));
+    b.append(text, icon('chevron', 'icon welcome-go'));
     b.addEventListener('click', () => enterApp(w.lang));
     return b;
   }));
@@ -424,13 +440,14 @@ function showResults(query, pick = null) {
 
 function backToWelcome() {
   suggests.forEach((s) => s.close());
+  if (els.rankGuide.open) els.rankGuide.close();
   if (els.sheet.open) els.sheet.close();
   closeDetail(els.detail);
   closeQuiz(els.quiz);
   closeLangMenu();
   document.activeElement?.blur?.();
   state.showAllMakers = false;
-  setView('cards');
+  setView(defaultView({}, isNarrow()));
   resetFilters();
   els.app.hidden = true;
   els.home.hidden = true;
@@ -492,20 +509,22 @@ function wire() {
   els.clear.addEventListener('click', () => { els.q.value = ''; onQuery(); suggest.close(); els.q.focus(); });
 
   els.sort.addEventListener('change', () => { state.sort = SORTS.includes(els.sort.value) ? els.sort.value : 'new'; update(); });
-  $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, { picked: true })));
   $$('[data-action="reset"]').forEach((b) => b.addEventListener('click', resetFilters));
   els.refreshButtons.forEach((b) => b.addEventListener('click', manualRefresh));
   els.multiCategory.addEventListener('click', () => { state.multiCategory = !state.multiCategory; if (data) drawFilters(); });
   $$('[data-action="open-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.showModal()));
   $$('[data-action="close-filters"]').forEach((b) => b.addEventListener('click', () => els.sheet.close()));
   els.sheet.addEventListener('click', (e) => { if (e.target === els.sheet) els.sheet.close(); });
+  $('[data-rank-guide-close]').addEventListener('click', () => els.rankGuide.close());
+  els.rankGuide.addEventListener('click', (e) => { if (e.target === els.rankGuide) els.rankGuide.close(); });
 
   const openFromCard = (e) => {
     const card = e.target.closest?.('.card.is-tappable');
     const item = card && cardItem.get(card);
     if (!item || !data) return;
     e.preventDefault();
-    openDetail(els.detail, item, { items: data.items, foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models) });
+    openDetail(els.detail, item, { items: data.items, foreignFor: (it) => foreignNames(it, current.groups ?? [], data.models), onRankGuide: openRankGuide });
   };
   for (const box of [els.results, els.similar, els.detail, els.quiz]) {
     box.addEventListener('click', openFromCard);
@@ -573,7 +592,8 @@ function start() {
   setLang(prefs.lang ?? 'ja');
   applyTranslations(document);
   buildSortOptions();
-  setView(prefs.view ?? 'cards');
+  state.viewPicked = Boolean(prefs.viewPicked);
+  setView(defaultView(prefs, isNarrow()));
 
   const cached = loadCached();
   let shown = false;

@@ -1,8 +1,9 @@
-import { t, rankText, formatYen, getLang } from './i18n.js?v=a70525748166';
-import { OTHER_MAKER } from './search.js?v=a70525748166';
-import { rankBadge } from './rankbadge.js?v=a70525748166';
-import { icon } from './icons.js?v=a70525748166';
-import { photoSrc, photoSrcSet } from './photo.js?v=a70525748166';
+import { t, rankText, formatYen, getLang } from './i18n.js?v=d077a903445f';
+import { OTHER_MAKER } from './search.js?v=d077a903445f';
+import { rankTag } from './rankbadge.js?v=d077a903445f';
+import { icon } from './icons.js?v=d077a903445f';
+import { photoSrc, photoSrcSet } from './photo.js?v=d077a903445f';
+import { nameParts } from './viewrules.js?v=d077a903445f';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -14,6 +15,19 @@ function el(tag, className, text) {
 export const cardItem = new WeakMap();
 
 const CARD_PHOTO_SIZES = '(max-width: 560px) 92vw, 320px';
+const LIST_PHOTO_SIZES = '120px'; // リスト表示の小さい写真（スマホだけ）
+
+export function setPhotoSizes(container, isList) {
+  container.querySelectorAll('.card-image').forEach((img) => { img.sizes = isList ? LIST_PHOTO_SIZES : CARD_PHOTO_SIZES; });
+}
+
+export function setName(node, name) {
+  node.replaceChildren(...nameParts(name).flatMap((p) => {
+    const text = p.keep ? el('span', 'name-keep', p.text) : document.createTextNode(p.text);
+    return p.breakAfter ? [text, document.createElement('wbr')] : [text];
+  }));
+  return node;
+}
 
 function photoFrame(item, sizes) {
   const sample = item.image ? null : item.sample;
@@ -65,13 +79,13 @@ export function createCard(item, foreign = null, { tappable = true, photoSizes =
   const maker = el('span', 'card-maker', item.maker === OTHER_MAKER ? t('makerOther') : item.maker);
   if (item.category) maker.append(el('span', 'card-type', ` · ${t('categories')[item.category] ?? ''}`));
   head.append(maker);
-  if (item.rank) head.append(rankBadge(item.rank));
+  if (item.rank) head.append(rankTag(item.rank, t('rankWord')));
   if (foreign?.length) {
-    const big = el('h3', 'card-name card-name-foreign', foreign.join(' / '));
+    const big = setName(el('h3', 'card-name card-name-foreign'), foreign.join(' / '));
     big.lang = 'en';
     body.append(head, big, el('p', 'card-local', `${t('localName')}: ${item.name}`));
   } else {
-    body.append(head, el('h3', 'card-name', item.names?.[getLang()] ?? item.name));
+    body.append(head, setName(el('h3', 'card-name'), item.names?.[getLang()] ?? item.name));
   }
   if (item.rank) body.append(el('p', 'card-rank', rankText(item.rank)));
   if (item.description) body.append(el('p', 'card-extra', item.description));
@@ -94,6 +108,7 @@ export function createCard(item, foreign = null, { tappable = true, photoSizes =
 
 export function appendCards(container, results, from, to, foreignFor = () => null) {
   const frag = document.createDocumentFragment();
-  for (let i = from; i < to; i++) frag.append(createCard(results[i], foreignFor(results[i])));
+  const photoSizes = container.classList.contains('is-list') ? LIST_PHOTO_SIZES : CARD_PHOTO_SIZES;
+  for (let i = from; i < to; i++) frag.append(createCard(results[i], foreignFor(results[i]), { photoSizes }));
   container.append(frag);
 }

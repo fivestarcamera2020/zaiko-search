@@ -5,6 +5,16 @@ export function rankGroup(rank) {
   return m ? GROUPS[m[1]] : null;
 }
 
+export function rankTag(rank, word) {
+  const tag = document.createElement('span');
+  tag.className = 'rank-tag';
+  const label = document.createElement('span');
+  label.className = 'rank-word';
+  label.textContent = word;
+  tag.append(label, rankBadge(rank));
+  return tag;
+}
+
 export function rankBadge(rank) {
   const node = document.createElement('span');
   const group = rankGroup(rank);
